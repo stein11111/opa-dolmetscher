@@ -107,11 +107,11 @@
 
     <div class="grp">
       <h3>⚡ Geschwindigkeit</h3>
-      <label>Übersetzen nach Sprechpause von: <b id="pauseVal"></b></label>
-      <input type="range" id="pauseMs" min="150" max="1500" step="50">
-      <label>Bei langen Sätzen übersetzen alle: <b id="chunkVal"></b></label>
-      <input type="range" id="chunk" min="2" max="12" step="1">
-      <p class="hint">Weiter links = schneller, aber die Sätze werden öfter zerstückelt. Weiter rechts = langsamer, aber die Übersetzung wird genauer. Standard: 0,3 Sekunden und 3 Wörter (Sofort-Modus).</p>
+      <label>Übersetzen, sobald der Sprecher so kurz Luft holt: <b id="pauseVal"></b></label>
+      <input type="range" id="pauseMs" min="250" max="1500" step="50">
+      <label>Spätestens übersetzen nach: <b id="chunkVal"></b></label>
+      <input type="range" id="chunk" min="4000" max="15000" step="500">
+      <p class="hint">Der russische Text erscheint unten schon <b>während</b> gesprochen wird. Vorgelesen wird jeder Satzteil, sobald der Sprecher kurz Luft holt – so bleiben die Sätze vollständig und die Übersetzung stimmt. Standard: 0,5 s und 9 s.</p>
     </div>
 
     <div class="grp">
@@ -140,7 +140,7 @@
         <b>6. Bildschirm bleibt an</b>, solange die App läuft. Handy vorher laden – 1,5 Stunden kosten etwa 20–30 % Akku.
       </p>
     </div>
-    <p class="hint" style="text-align:center">Opa-Dolmetscher · v1.2</p>
+    <p class="hint" style="text-align:center">Opa-Dolmetscher · v2.0</p>
   </div>
 </div>
 <div id="toast"></div>
@@ -149,9 +149,9 @@
 "use strict";
 /* ================= Einstellungen ================= */
 const S = Object.assign({
-  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:300, chunk:3, v:2
+  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:500, maxPhraseMs:9000, v:4
 }, (()=>{ try{return JSON.parse(localStorage.getItem("opa-settings")||"{}")}catch(e){return {}} })());
-if(!S.v || S.v<3){ S.pauseMs=300; S.chunk=3; S.v=3; }
+if(!S.v || S.v<4){ S.pauseMs=500; S.maxPhraseMs=9000; S.v=4; }
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
 document.documentElement.style.setProperty("--size", S.size+"px");
@@ -328,46 +328,75 @@ function handleGerman(de){
 }
 function checkLiturgyMatch(de){ return S.liturgyOn && (Date.now()<holdUntil || LITURGY.some(L=>L.re.test(de))); }
 
-/* ================= Spracherkennung (Deutsch) ================= */
+/* ================= Spracherkennung (Deutsch) =================
+   Neu in v2: Jede Äußerung ist eine eigene kurze Erkennungs-Runde.
+   Sobald der Sprecher kurz Luft holt, wird der GANZE Satzteil übersetzt und
+   vorgelesen, und sofort startet eine neue Runde. Das umgeht die bekannten
+   iPhone-Safari-Fehler (Text wächst endlos, Erkennung bleibt nach dem ersten
+   Satz hängen) und liefert ganze Sätze statt Wortfetzen → viel bessere Übersetzung. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec=null, running=false, paused=false, committed={}, lastIdx=-1, lastWords=[], stableTimer=null, wakeLock=null, restartFails=0;
-// Wir zählen bereits übersetzte WÖRTER (nicht Buchstaben) – so stört es nicht,
-// wenn die Erkennung frühere Wörter nachträglich noch leicht korrigiert.
-const W = t => t.trim().split(/\s+/).filter(Boolean);
-function commitWords(i,words,upto){
-  const from=committed[i]||0; if(upto<=from) return;
-  committed[i]=upto; handleGerman(words.slice(from,upto).join(" "));
+let rec=null, recId=0, running=false, paused=false, everWorked=false, wakeLock=null;
+let phrase="", phraseDone=false, silenceT=null, maxT=null, watchT=null, failStreak=0;
+
+function joinResults(e){
+  let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript+" ";
+  t=t.replace(/\s+/g," ").trim();
+  // iOS-Fehler: Text wird manchmal doppelt geliefert („A B C A B C“) → halbieren
+  const w=t.split(" "), h=w.length/2;
+  if(w.length>=4 && w.length%2===0 && w.slice(0,h).join(" ").toLowerCase()===w.slice(h).join(" ").toLowerCase()) t=w.slice(0,h).join(" ");
+  return t;
 }
-function onResult(e){
-  restartFails=0;
-  let interimShow="";
-  for(let i=e.resultIndex;i<e.results.length;i++){
-    const r=e.results[i], words=W(r[0].transcript);
-    if(r.isFinal){ commitWords(i,words,words.length); continue; }
-    let from=committed[i]||0;
-    // 1) Satzende erkannt → sofort übersetzen
-    for(let k=words.length-2;k>=from;k--){
-      if(/[.!?]$/.test(words[k])){ if(k+1-from>=2) commitWords(i,words,k+1); break; }
-    }
-    from=committed[i]||0;
-    // 2) Langer Satz ohne Pause → Stück für Stück übersetzen (die letzten 2 Wörter
-    //    bleiben stehen, weil die Erkennung die oft noch ändert)
-    const chunk=S.chunk;
-    if(words.length-from >= chunk+1){
-      // an einer natürlichen Stelle schneiden (Komma, „und“, „dass“ …) wenn möglich
-      let cut=from+chunk;
-      for(let k=from+chunk; k>=from+Math.ceil(chunk*0.6); k--){
-        if(/,$/.test(words[k-1]) || /^(und|aber|denn|dass|weil|wenn|damit|sondern|oder|doch|als|wie|der|die|das)$/i.test(words[k]||"")){ cut=k; break; }
-      }
-      commitWords(i,words,cut);
-    }
-    interimShow+=" "+words.slice(committed[i]||0).join(" ");
-    lastIdx=i; lastWords=words;
-  }
-  showLive(interimShow.trim());
-  // 3) Kurze Sprechpause → Rest sofort übersetzen
-  clearTimeout(stableTimer);
-  if(interimShow.trim()) stableTimer=setTimeout(flushInterim, S.pauseMs);
+function clearPhraseTimers(){ clearTimeout(silenceT); clearTimeout(maxT); maxT=null; }
+function startSession(){
+  if(!running || paused) return;
+  const id=++recId; phrase=""; phraseDone=false; clearPhraseTimers();
+  let r; try{ r=new SR(); }catch(e){ return; }
+  rec=r; r.lang="de-DE"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+  r.onstart=()=>{ if(id!==recId) return; everWorked=true; failStreak=0; };
+  r.onresult=(e)=>{
+    if(id!==recId || phraseDone) return;
+    failStreak=0;
+    const t=joinResults(e); if(!t) return;
+    phrase=t; showLive(t);
+    clearTimeout(silenceT); silenceT=setTimeout(()=>endPhrase(id), S.pauseMs);
+    if(!maxT) maxT=setTimeout(()=>endPhrase(id), S.maxPhraseMs);
+    // Satzende mit Punkt und schon etwas länger → nicht erst auf die Pause warten
+    if(/[.!?]$/.test(t) && t.split(" ").length>=4){ clearTimeout(silenceT); silenceT=setTimeout(()=>endPhrase(id),150); }
+  };
+  r.onerror=(e)=>{
+    if(id!==recId) return;
+    if((e.error==="not-allowed"||e.error==="service-not-allowed") && !everWorked){
+      stop(); setStatus("Mikrofon nicht erlaubt","err");
+      toast("Bitte Mikrofon erlauben. iPhone: Einstellungen → Safari → Mikrofon → Erlauben. Außerdem muss „Diktieren“ eingeschaltet sein (Einstellungen → Allgemein → Tastatur).",9000);
+    } else if(e.error==="network"){ setStatus("Kein Internet (Spracherkennung)","err"); }
+  };
+  r.onend=()=>{
+    if(id!==recId) return;
+    if(!phraseDone && phrase) sendPhrase();
+    nextSession();
+  };
+  try{ r.start(); }catch(e){ failStreak++; }
+  // Wächter: iPhone-Erkennung hängt manchmal still → nach 7 s ohne Ergebnis neu starten
+  clearTimeout(watchT);
+  watchT=setTimeout(()=>{ if(id===recId && running && !paused && !phrase){ killRec(); nextSession(); } }, 7000);
+}
+function nextSession(){
+  if(!running || paused) return;
+  failStreak++;
+  setTimeout(startSession, failStreak>6 ? 1200 : 60);
+}
+function killRec(){ const r=rec; recId++; rec=null; if(r){ r.onend=r.onresult=r.onerror=r.onstart=null; try{ r.abort(); }catch(e){} } }
+function sendPhrase(){
+  phraseDone=true; clearPhraseTimers();
+  const t=phrase; phrase="";
+  liveWant=""; liveSeq++; live.textContent="";
+  if(t) handleGerman(t);
+}
+function endPhrase(id){
+  if(id!==recId || phraseDone) return;
+  sendPhrase();                    // sofort übersetzen – nicht auf das iPhone warten
+  failStreak=0;
+  killRec(); nextSession();        // und sofort weiter zuhören
 }
 let liveSeq=0, liveBusy=false, liveWant="";
 function showLive(de){
@@ -379,34 +408,10 @@ function showLive(de){
   translate(de).then(ru=>{ if(my===liveSeq && liveWant) live.textContent="🇷🇺 "+ru; }).catch(()=>{})
     .finally(()=>{ liveBusy=false; if(liveWant && liveWant!==de) showLive(liveWant); });
 }
-function flushInterim(){
-  if(lastIdx<0) return;
-  const rest=lastWords.length-(committed[lastIdx]||0);
-  if(rest>=1) commitWords(lastIdx,lastWords,lastWords.length);
-  liveWant=""; liveSeq++; live.textContent="";
-}
-function newRec(){
-  const r=new SR(); r.lang="de-DE"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
-  r.onresult=onResult;
-  r.onerror=(e)=>{
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
-      stop(); setStatus("Mikrofon nicht erlaubt","err");
-      toast("Bitte Mikrofon erlauben. iPhone: Einstellungen → Safari → Mikrofon → Erlauben. Und Diktieren muss an sein.",8000);
-    } else if(e.error==="network"){ setStatus("Kein Internet (Spracherkennung)","err"); }
-  };
-  r.onend=()=>{
-    flushInterim(); committed={}; lastIdx=-1; lastWords=[];
-    if(running && !paused){
-      restartFails++;
-      setTimeout(()=>{ if(running&&!paused){ try{ rec=newRec(); rec.start(); }catch(e){} } }, restartFails>5?1500:150);
-    }
-  };
-  return r;
-}
 function pauseRec(p){
   if(!running) return;
-  if(p && !paused){ paused=true; try{rec.stop()}catch(e){} }
-  else if(!p && paused){ paused=false; try{ rec=newRec(); rec.start(); }catch(e){} }
+  if(p && !paused){ paused=true; if(phrase && !phraseDone) sendPhrase(); killRec(); }
+  else if(!p && paused){ paused=false; startSession(); }
 }
 async function keepAwake(){
   try{ if("wakeLock" in navigator){ wakeLock=await navigator.wakeLock.request("screen"); } }catch(e){}
@@ -416,15 +421,16 @@ async function start(){
   if(!SR){ toast("Dieser Browser kann keine Sprache erkennen. iPhone: in Safari öffnen. Android: in Chrome öffnen.",8000); return; }
   // Stimme mit dem Tippen „freischalten“ (iOS)
   if(synth){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; synth.speak(u); }
-  running=true; paused=false; restartFails=0; committed={};
-  try{ rec=newRec(); rec.start(); }catch(e){}
+  running=true; paused=false; failStreak=0;
+  startSession();
   keepAwake();
   $("big").classList.add("stop"); $("big").innerHTML="СТОП<small>Stopp</small>";
   setStatus("Слушаю… · Hört zu","on");
 }
 function stop(){
-  running=false; paused=false; clearTimeout(stableTimer);
-  try{ rec&&rec.stop(); }catch(e){}
+  if(phrase && !phraseDone) sendPhrase();
+  running=false; paused=false; clearPhraseTimers(); clearTimeout(watchT);
+  killRec();
   if(wakeLock){ try{wakeLock.release()}catch(e){} wakeLock=null; }
   live.textContent="";
   $("big").classList.remove("stop"); $("big").innerHTML="СТАРТ<small>Start</small>";
@@ -441,10 +447,10 @@ $("closeSettings").onclick=()=>$("settings").classList.remove("open");
 $("voice").onchange=e=>{ S.voice=e.target.value; save(); };
 $("rate").value=S.rate; $("rateVal").textContent=(+S.rate).toFixed(2);
 $("rate").oninput=e=>{ S.rate=+e.target.value; $("rateVal").textContent=S.rate.toFixed(2); save(); };
-function showSpeed(){ $("pauseVal").textContent=(S.pauseMs/1000).toFixed(2).replace(".",",")+" s"; $("chunkVal").textContent=S.chunk+" Wörter"; }
-$("pauseMs").value=S.pauseMs; $("chunk").value=S.chunk; showSpeed();
+function showSpeed(){ $("pauseVal").textContent=(S.pauseMs/1000).toFixed(2).replace(".",",")+" s"; $("chunkVal").textContent=(S.maxPhraseMs/1000).toFixed(1).replace(".",",")+" s"; }
+$("pauseMs").value=S.pauseMs; $("chunk").value=S.maxPhraseMs; showSpeed();
 $("pauseMs").oninput=e=>{ S.pauseMs=+e.target.value; showSpeed(); save(); };
-$("chunk").oninput=e=>{ S.chunk=+e.target.value; showSpeed(); save(); };
+$("chunk").oninput=e=>{ S.maxPhraseMs=+e.target.value; showSpeed(); save(); };
 for(const k of ["speakOn","noHeadphones","liturgyOn","bibleOn","showDe"]){ $(k).checked=S[k]; $(k).onchange=e=>{ S[k]=e.target.checked; save(); }; }
 $("testVoice").onclick=()=>{ if(synth) synth.cancel(); pending=0; speak("Здравствуй, дедушка! Я буду переводить для тебя богослужение.",true); };
 $("testTranslate").onclick=()=>{
