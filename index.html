@@ -37,7 +37,7 @@
   .special{background:linear-gradient(135deg,#2a2412,#1d1a10);border:1px solid #5a4a22;border-radius:14px;
     padding:14px 16px;margin:12px 0;opacity:1}
   .special .tag{font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
-  #live{min-height:44px;padding:8px 16px;color:var(--dim);font-size:15px;border-top:1px solid var(--line);font-style:italic}
+  #live{min-height:44px;padding:8px 16px;color:var(--gold);font-size:calc(var(--size) * .7);border-top:1px solid var(--line);font-style:italic}
   footer{padding:12px 16px 16px;display:flex;gap:10px}
   #big{flex:1;height:84px;border:none;border-radius:20px;font-size:28px;font-weight:700;color:#0b1a12;
     background:var(--green);cursor:pointer}
@@ -108,10 +108,10 @@
     <div class="grp">
       <h3>⚡ Geschwindigkeit</h3>
       <label>Übersetzen nach Sprechpause von: <b id="pauseVal"></b></label>
-      <input type="range" id="pauseMs" min="300" max="1500" step="50">
+      <input type="range" id="pauseMs" min="150" max="1500" step="50">
       <label>Bei langen Sätzen übersetzen alle: <b id="chunkVal"></b></label>
-      <input type="range" id="chunk" min="4" max="14" step="1">
-      <p class="hint">Weiter links = schneller, aber die Sätze werden öfter zerstückelt. Weiter rechts = langsamer, aber die Übersetzung wird genauer. Standard: 0,6 Sekunden und 8 Wörter.</p>
+      <input type="range" id="chunk" min="2" max="12" step="1">
+      <p class="hint">Weiter links = schneller, aber die Sätze werden öfter zerstückelt. Weiter rechts = langsamer, aber die Übersetzung wird genauer. Standard: 0,3 Sekunden und 3 Wörter (Sofort-Modus).</p>
     </div>
 
     <div class="grp">
@@ -140,7 +140,7 @@
         <b>6. Bildschirm bleibt an</b>, solange die App läuft. Handy vorher laden – 1,5 Stunden kosten etwa 20–30 % Akku.
       </p>
     </div>
-    <p class="hint" style="text-align:center">Opa-Dolmetscher · v1.1</p>
+    <p class="hint" style="text-align:center">Opa-Dolmetscher · v1.2</p>
   </div>
 </div>
 <div id="toast"></div>
@@ -149,8 +149,9 @@
 "use strict";
 /* ================= Einstellungen ================= */
 const S = Object.assign({
-  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:600, chunk:8
+  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:300, chunk:3, v:2
 }, (()=>{ try{return JSON.parse(localStorage.getItem("opa-settings")||"{}")}catch(e){return {}} })());
+if(!S.v || S.v<3){ S.pauseMs=300; S.chunk=3; S.v=3; }
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
 document.documentElement.style.setProperty("--size", S.size+"px");
@@ -352,7 +353,7 @@ function onResult(e){
     // 2) Langer Satz ohne Pause → Stück für Stück übersetzen (die letzten 2 Wörter
     //    bleiben stehen, weil die Erkennung die oft noch ändert)
     const chunk=S.chunk;
-    if(words.length-from >= chunk+2){
+    if(words.length-from >= chunk+1){
       // an einer natürlichen Stelle schneiden (Komma, „und“, „dass“ …) wenn möglich
       let cut=from+chunk;
       for(let k=from+chunk; k>=from+Math.ceil(chunk*0.6); k--){
@@ -363,16 +364,26 @@ function onResult(e){
     interimShow+=" "+words.slice(committed[i]||0).join(" ");
     lastIdx=i; lastWords=words;
   }
-  live.textContent = interimShow.trim() ? "🎤 "+interimShow.trim() : "";
+  showLive(interimShow.trim());
   // 3) Kurze Sprechpause → Rest sofort übersetzen
   clearTimeout(stableTimer);
   if(interimShow.trim()) stableTimer=setTimeout(flushInterim, S.pauseMs);
+}
+let liveSeq=0, liveBusy=false, liveWant="";
+function showLive(de){
+  liveWant=de;
+  if(!de){ live.textContent=""; return; }
+  if(!live.textContent) live.textContent="🎤 "+de;
+  if(liveBusy) return;
+  liveBusy=true; const my=++liveSeq;
+  translate(de).then(ru=>{ if(my===liveSeq && liveWant) live.textContent="🇷🇺 "+ru; }).catch(()=>{})
+    .finally(()=>{ liveBusy=false; if(liveWant && liveWant!==de) showLive(liveWant); });
 }
 function flushInterim(){
   if(lastIdx<0) return;
   const rest=lastWords.length-(committed[lastIdx]||0);
   if(rest>=1) commitWords(lastIdx,lastWords,lastWords.length);
-  live.textContent="";
+  liveWant=""; liveSeq++; live.textContent="";
 }
 function newRec(){
   const r=new SR(); r.lang="de-DE"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
