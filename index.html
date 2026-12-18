@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Переводчик</title>
+<meta name="theme-color" content="#0f1420">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0f1420; --card:#182033; --line:#26304a; --txt:#f4f1ea; --dim:#9aa3b8;
+    --gold:#e8b85c; --green:#3fb37f; --red:#e0575b; --size:30px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;margin:0;flex:1;font-weight:650;letter-spacing:.2px}
+  header h1 small{display:block;font-size:12px;color:var(--dim);font-weight:400}
+  .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;
+    width:44px;height:44px;font-size:20px;display:grid;place-items:center;cursor:pointer}
+  #status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);padding:8px 16px}
+  #dot{width:12px;height:12px;border-radius:50%;background:#555}
+  #dot.on{background:var(--green);animation:pulse 1.6s infinite}
+  #dot.err{background:var(--red)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,179,127,.6)}70%{box-shadow:0 0 0 10px rgba(63,179,127,0)}100%{box-shadow:0 0 0 0 rgba(63,179,127,0)}}
+  #feed{flex:1;overflow-y:auto;padding:8px 16px 16px;scroll-behavior:smooth}
+  .empty{color:var(--dim);text-align:center;margin-top:12vh;font-size:20px;line-height:1.5}
+  .empty b{color:var(--txt);font-size:26px;display:block;margin-bottom:8px}
+  .line{padding:14px 0;border-bottom:1px solid var(--line);opacity:.55;transition:opacity .3s}
+  .line.last{opacity:1}
+  .ru{font-size:var(--size);line-height:1.35;font-weight:500}
+  .de{font-size:14px;color:var(--dim);margin-top:6px}
+  .special{background:linear-gradient(135deg,#2a2412,#1d1a10);border:1px solid #5a4a22;border-radius:14px;
+    padding:14px 16px;margin:12px 0;opacity:1}
+  .special .tag{font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  #live{min-height:44px;padding:8px 16px;color:var(--dim);font-size:15px;border-top:1px solid var(--line);font-style:italic}
+  footer{padding:12px 16px 16px;display:flex;gap:10px}
+  #big{flex:1;height:84px;border:none;border-radius:20px;font-size:28px;font-weight:700;color:#0b1a12;
+    background:var(--green);cursor:pointer}
+  #big.stop{background:var(--red);color:#fff}
+  #big small{display:block;font-size:14px;font-weight:500;opacity:.8}
+  .sizebtn{width:64px;height:84px;border-radius:20px;background:var(--card);border:1px solid var(--line);
+    color:var(--txt);font-size:24px;font-weight:700;cursor:pointer}
+  /* Einstellungen */
+  #settings{position:fixed;inset:0;background:rgba(5,8,14,.75);display:none;z-index:10;overflow:auto}
+  #settings.open{display:block}
+  .panel{background:var(--bg);max-width:560px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 16px) 18px 40px}
+  .panel h2{margin:4px 0 14px;font-size:22px;display:flex;align-items:center}
+  .panel h2 span{flex:1}
+  .grp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  .grp h3{margin:0 0 10px;font-size:15px;color:var(--gold)}
+  label{display:block;font-size:14px;color:var(--dim);margin:10px 0 6px}
+  select,input[type=range],textarea{width:100%}
+  select,textarea{background:#0c111b;color:var(--txt);border:1px solid var(--line);border-radius:10px;
+    padding:10px;font-size:16px;font-family:inherit}
+  .row{display:flex;align-items:center;gap:10px;margin:10px 0}
+  .row span{flex:1;font-size:15px}
+  .btn{background:#26304a;color:var(--txt);border:none;border-radius:12px;padding:12px 14px;font-size:15px;
+    font-weight:600;cursor:pointer;margin-top:10px}
+  .btn.gold{background:var(--gold);color:#1a1405}
+  .hint{font-size:13px;color:var(--dim);line-height:1.5}
+  .hint b{color:var(--txt)}
+  .switch{position:relative;width:52px;height:30px;flex:none}
+  .switch input{display:none}
+  .switch i{position:absolute;inset:0;background:#3a435c;border-radius:30px;transition:.2s}
+  .switch i:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked+i{background:var(--green)}
+  .switch input:checked+i:before{transform:translateX(22px)}
+  #toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#222b40;color:#fff;
+    padding:12px 18px;border-radius:12px;font-size:15px;max-width:90%;display:none;z-index:20;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Переводчик богослужения<small>Немецкий → Русский</small></h1>
+  <button class="iconbtn" id="openSettings" aria-label="Einstellungen">⚙️</button>
+</header>
+<div id="status"><div id="dot"></div><span id="statusText">Готово · Bereit</span></div>
+<div id="feed">
+  <div class="empty" id="empty"><b>Нажмите «СТАРТ»</b>Перевод появится здесь<br>и будет прочитан вслух.</div>
+</div>
+<div id="live"></div>
+<footer>
+  <button class="sizebtn" id="smaller" aria-label="kleiner">A−</button>
+  <button id="big">СТАРТ<small>Start</small></button>
+  <button class="sizebtn" id="bigger" aria-label="größer">A+</button>
+</footer>
+
+<div id="settings">
+  <div class="panel">
+    <h2><span>Einstellungen</span><button class="iconbtn" id="closeSettings">✕</button></h2>
+
+    <div class="grp">
+      <h3>🔊 Russische Stimme</h3>
+      <select id="voice"></select>
+      <label>Sprechtempo: <b id="rateVal">1.0</b></label>
+      <input type="range" id="rate" min="0.7" max="1.5" step="0.05" value="1">
+      <div class="row"><span>Übersetzung vorlesen</span><label class="switch"><input type="checkbox" id="speakOn" checked><i></i></label></div>
+      <div class="row"><span>Ohne Kopfhörer (Mikro pausiert, während die Stimme spricht)</span><label class="switch"><input type="checkbox" id="noHeadphones"><i></i></label></div>
+      <button class="btn gold" id="testVoice">Stimme testen</button>
+      <p class="hint" id="voiceHint"></p>
+    </div>
+
+    <div class="grp">
+      <h3>🧪 Probe ohne Kirche</h3>
+      <p class="hint">Deutschen Text eintippen → wird übersetzt und vorgelesen. Oder starte die App und spiel ein Gottesdienst-Video auf YouTube (z. B. am PC) laut ab.</p>
+      <textarea id="testText" rows="3">Liebe Gemeinde, wir lesen heute aus Johannes 3, Vers 16. Denn also hat Gott die Welt geliebt.</textarea>
+      <button class="btn" id="testTranslate">Übersetzen &amp; vorlesen</button>
+    </div>
+
+    <div class="grp">
+      <h3>⛪ Gottesdienst-Extras</h3>
+      <div class="row"><span>Vaterunser &amp; Segen als echter russischer Bibeltext</span><label class="switch"><input type="checkbox" id="liturgyOn" checked><i></i></label></div>
+      <div class="row"><span>Bibelstellen auf Russisch anzeigen (z. B. „Иоанна 3:16“)</span><label class="switch"><input type="checkbox" id="bibleOn" checked><i></i></label></div>
+      <div class="row"><span>Deutschen Originaltext klein mit anzeigen</span><label class="switch"><input type="checkbox" id="showDe" checked><i></i></label></div>
+      <button class="btn" id="clearFeed">Verlauf löschen</button>
+    </div>
+
+    <div class="grp">
+      <h3>💡 Damit es am besten klappt</h3>
+      <p class="hint">
+        <b>1. Kopfhörer mit Kabel</b> sind ideal. Bei Bluetooth-Kopfhörern nimmt das iPhone manchmal das Kopfhörer-Mikro statt des Handy-Mikros – dann versteht es den Pastor schlechter.<br><br>
+        <b>2. Nah an den Lautsprecher</b> setzen, Handy mit dem Mikro (unten) Richtung Pastor/Lautsprecher halten oder hinlegen.<br><br>
+        <b>3. Bessere Stimme laden (iPhone):</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Russisch → „Milena (Erweitert)“ oder „Yuri (Erweitert)“ laden. Danach die App neu laden und oben auswählen.<br><br>
+        <b>4. Diktieren muss an sein (iPhone):</b> Einstellungen → Allgemein → Tastatur → „Diktierfunktion aktivieren“.<br><br>
+        <b>5. Internet</b> wird für die Übersetzung gebraucht (mobile Daten reichen, ca. 5–10 MB pro Gottesdienst).<br><br>
+        <b>6. Bildschirm bleibt an</b>, solange die App läuft. Handy vorher laden – 1,5 Stunden kosten etwa 20–30 % Akku.
+      </p>
+    </div>
+    <p class="hint" style="text-align:center">Opa-Dolmetscher · v1.0</p>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= Einstellungen ================= */
+const S = Object.assign({
+  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30
+}, (()=>{ try{return JSON.parse(localStorage.getItem("opa-settings")||"{}")}catch(e){return {}} })());
+function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
+const $ = id => document.getElementById(id);
+document.documentElement.style.setProperty("--size", S.size+"px");
+
+/* ================= Anzeige ================= */
+const feed=$("feed"), live=$("live");
+function toast(msg,ms=3500){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
+function setStatus(txt,state){ $("statusText").textContent=txt; $("dot").className=state||""; }
+function addLine(ru,de,special){
+  const e=$("empty"); if(e) e.remove();
+  feed.querySelectorAll(".line.last").forEach(n=>n.classList.remove("last"));
+  const d=document.createElement("div");
+  d.className="line last"+(special?" special":"");
+  if(special){ const t=document.createElement("div"); t.className="tag"; t.textContent=special; d.appendChild(t); }
+  const r=document.createElement("div"); r.className="ru"; r.textContent=ru; d.appendChild(r);
+  if(de && S.showDe){ const g=document.createElement("div"); g.className="de"; g.textContent=de; d.appendChild(g); }
+  feed.appendChild(d);
+  while(feed.children.length>150) feed.removeChild(feed.firstChild);
+  feed.scrollTop=feed.scrollHeight;
+}
+
+/* ================= Russische Stimme ================= */
+const synth = window.speechSynthesis;
+let voices=[], pending=0;
+function voiceScore(v){
+  let s=0; const n=(v.name+" "+(v.voiceURI||"")).toLowerCase();
+  if(/premium/.test(n)) s+=30;
+  if(/enhanced|erweitert|verbessert|улучш|neural|natural|online/.test(n)) s+=20;
+  if(/google/.test(n)) s+=12;
+  if(/milena|yuri|katya|dariya|svetlana|dmitry/.test(n)) s+=4;
+  if(/compact|eloquence|grandpa|grandma|rocko|shelley|flo|eddy|reed|sandy/.test(n)) s-=15;
+  if(!v.localService) s+=2;
+  return s;
+}
+function loadVoices(){
+  if(!synth) return;
+  voices = synth.getVoices().filter(v=>/^ru/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));
+  const sel=$("voice"); sel.innerHTML="";
+  if(!voices.length){ sel.innerHTML='<option>Keine russische Stimme gefunden</option>';
+    $("voiceHint").innerHTML="⚠️ Auf diesem Gerät ist keine russische Stimme installiert. Siehe Tipp 3 unten."; return; }
+  voices.forEach((v,i)=>{ const o=document.createElement("option"); o.value=v.voiceURI||v.name;
+    o.textContent=v.name+(i===0?"  ★ beste":"")+(voiceScore(v)>=20?"  (hohe Qualität)":""); sel.appendChild(o); });
+  if(S.voice && voices.some(v=>(v.voiceURI||v.name)===S.voice)) sel.value=S.voice; else S.voice=sel.value;
+  const best=voices[0];
+  $("voiceHint").innerHTML = voiceScore(best)>=20
+    ? "✅ Hochwertige Stimme gefunden: <b>"+best.name+"</b>"
+    : "Tipp: Eine natürlichere Stimme kannst du kostenlos laden – siehe Tipp 3 unten.";
+}
+if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; setTimeout(loadVoices,800); setTimeout(loadVoices,2500); }
+function currentVoice(){ return voices.find(v=>(v.voiceURI||v.name)===S.voice)||voices[0]; }
+function splitForSpeech(t){
+  // lange Texte in Sätze teilen (Chrome bricht sonst nach ~15 s ab)
+  const parts=t.match(/[^.!?;]+[.!?;]*\s*/g)||[t]; const out=[]; let cur="";
+  for(const p of parts){ if((cur+p).length>180 && cur){ out.push(cur); cur=p; } else cur+=p; }
+  if(cur.trim()) out.push(cur); return out;
+}
+function speak(text,force){
+  if(!synth || (!S.speakOn && !force) || !text.trim()) return;
+  if(pending>7){ synth.cancel(); pending=0; }   // zu weit hinterher → aufholen
+  for(const part of splitForSpeech(text)){
+    const u=new SpeechSynthesisUtterance(part);
+    const v=currentVoice(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang="ru-RU";
+    const boost = pending>4?0.3 : pending>2?0.15 : 0;   // wenn Rückstand: etwas schneller
+    u.rate=Math.min(2,S.rate+boost); u.pitch=1;
+    pending++;
+    u.onstart=()=>{ if(S.noHeadphones) pauseRec(true); };
+    u.onend=u.onerror=()=>{ pending=Math.max(0,pending-1); if(S.noHeadphones && pending===0) pauseRec(false); };
+    synth.speak(u);
+  }
+}
+
+/* ================= Gottesdienst-Wissen ================= */
+const LITURGY = [
+  { re:/vater\s*unser|unser\s+vater\s+im\s+himmel/i, tag:"Молитва «Отче наш» (Мф 6:9–13)", hold:45000,
+    ru:"Отче наш, сущий на небесах! Да святится имя Твое; да приидет Царствие Твое; да будет воля Твоя и на земле, как на небе; хлеб наш насущный дай нам на сей день; и прости нам долги наши, как и мы прощаем должникам нашим; и не введи нас в искушение, но избавь нас от лукавого. Ибо Твое есть Царство и сила и слава во веки. Аминь." },
+  { re:/(der\s+)?herr\s+segne\s+dich\s+und\s+behüte\s+dich/i, tag:"Благословение (Числа 6:24–26)", hold:25000,
+    ru:"Да благословит тебя Господь и сохранит тебя! Да призрит на тебя Господь светлым лицем Своим и помилует тебя! Да обратит Господь лице Свое на тебя и даст тебе мир! Аминь." },
+  { re:/(der\s+)?herr\s+segne\s+euch\s+und\s+behüte\s+euch/i, tag:"Благословение (Числа 6:24–26)", hold:25000,
+    ru:"Да благословит вас Господь и сохранит вас! Да призрит на вас Господь светлым лицем Своим и помилует вас! Да обратит Господь лице Свое на вас и даст вам мир! Аминь." }
+];
+let holdUntil=0;
+function checkLiturgy(de){
+  if(!S.liturgyOn) return false;
+  if(Date.now()<holdUntil) return true;            // Gebet läuft noch → nicht doppelt übersetzen
+  for(const L of LITURGY){ if(L.re.test(de)){ addLine(L.ru,null,"⛪ "+L.tag); speak(L.ru); holdUntil=Date.now()+L.hold; return true; } }
+  return false;
+}
+const BOOKS = [
+ ["1 mose|erste[nrs]? mose|genesis","Бытие"],["2 mose|zweite[nrs]? mose|exodus","Исход"],["3 mose|dritte[nrs]? mose|levitikus","Левит"],
+ ["4 mose|vierte[nrs]? mose|numeri","Числа"],["5 mose|fünfte[nrs]? mose|deuteronomium","Второзаконие"],["josua","Иисус Навин"],
+ ["richter","Судей"],["ruth?","Руфь"],["1 samuel|erste[nrs]? samuel","1 Царств"],["2 samuel|zweite[nrs]? samuel","2 Царств"],
+ ["1 könige|erste[nrs]? könige","3 Царств"],["2 könige|zweite[nrs]? könige","4 Царств"],["1 chronik|erste[nrs]? chronik","1 Паралипоменон"],
+ ["2 chronik|zweite[nrs]? chronik","2 Паралипоменон"],["esra","Ездра"],["nehemia","Неемия"],["est(h)?er","Есфирь"],["hiob|ijob","Иов"],
+ ["psalm(en)?","Псалом"],["sprüche[n]?|sprichwörter","Притчи"],["prediger|kohelet","Екклесиаст"],["hohe(s)?lied","Песнь Песней"],
+ ["jesaja","Исаия"],["jeremia","Иеремия"],["klagelieder[n]?","Плач Иеремии"],["hesekiel|ezechiel","Иезекииль"],["daniel","Даниил"],
+ ["hosea","Осия"],["joel","Иоиль"],["amos","Амос"],["obadja","Авдий"],["jona","Иона"],["micha","Михей"],["nahum","Наум"],
+ ["habakuk","Аввакум"],["zefanja|zephanja","Софония"],["haggai","Аггей"],["sacharja","Захария"],["maleachi","Малахия"],
+ ["matthäus|matthäusevangelium","Евангелие от Матфея"],["markus|markusevangelium","Евангелие от Марка"],["lukas|lukasevangelium","Евангелие от Луки"],
+ ["1 johannes|erste[nrs]? johannes(brief)?","1 Иоанна"],["2 johannes|zweite[nrs]? johannes(brief)?","2 Иоанна"],["3 johannes|dritte[nrs]? johannes(brief)?","3 Иоанна"],
+ ["johannes|johannesevangelium","Евангелие от Иоанна"],["apostelgeschichte","Деяния"],["römer(brief)?","Римлянам"],
+ ["1 korinther|erste[nrs]? korinther(brief)?","1 Коринфянам"],["2 korinther|zweite[nrs]? korinther(brief)?","2 Коринфянам"],
+ ["galater(brief)?","Галатам"],["epheser(brief)?","Ефесянам"],["philipper(brief)?","Филиппийцам"],["kolosser(brief)?","Колоссянам"],
+ ["1 thessalonicher|erste[nrs]? thessalonicher(brief)?","1 Фессалоникийцам"],["2 thessalonicher|zweite[nrs]? thessalonicher(brief)?","2 Фессалоникийцам"],
+ ["1 timotheus|erste[nrs]? timotheus(brief)?","1 Тимофею"],["2 timotheus|zweite[nrs]? timotheus(brief)?","2 Тимофею"],["titus","Титу"],
+ ["philemon","Филимону"],["hebräer(brief)?","Евреям"],["jakobus(brief)?","Иакова"],["1 petrus|erste[nrs]? petrus(brief)?","1 Петра"],
+ ["2 petrus|zweite[nrs]? petrus(brief)?","2 Петра"],["judas(brief)?","Иуды"],["offenbarung","Откровение"]
+];
+const BOOK_RE = BOOKS.map(([de,ru])=>[new RegExp("(?:^|[^a-zäöüß])("+de.replace(/\((?!\?)/g,"(?:")+")\\s+(?:im\\s+)?(?:kapitel\\s+)?(\\d{1,3})(?:\\s*[,:]?\\s*(?:(?:ab\\s+|die\\s+)?verse?\\s*)?(\\d{1,3})(?:\\s*(?:-|–|bis)\\s*(\\d{1,3}))?)?(?![\\d])","i"),ru]);
+function psalmLXX(n){ n=+n; if(n>=10&&n<=113) return n-1; if(n===114||n===115) return 113; if(n===116) return "114–115";
+  if(n>=117&&n<=146) return n-1; if(n===147) return "146–147"; return n; }
+let lastRef="", lastRefAt=0;
+function checkBible(de){
+  if(!S.bibleOn) return;
+  const t=de.toLowerCase().replace(/(\d)\./g,"$1").replace(/\berste[nrs]?\s+buch\s+mose/,"1 mose");
+  for(const [re,ru] of BOOK_RE){
+    const m=t.match(re); if(!m) continue;
+    let ch=m[2], v=m[3], v2=m[4];
+    let ref = ru==="Псалом" ? "Псалом "+psalmLXX(ch)+(v?":"+v:"") : ru+" "+ch+(v?":"+v:"");
+    if(v2) ref+="–"+v2;
+    if(ref===lastRef && Date.now()-lastRefAt<60000) return;
+    lastRef=ref; lastRefAt=Date.now();
+    addLine("📖 "+ref, null, "Место Писания");
+    return;
+  }
+}
+
+/* ================= Übersetzung ================= */
+function prepGerman(t){
+  return t
+    .replace(/\bliebe\s+gemeinde\b/gi,"liebe Brüder und Schwestern")
+    .replace(/\b(die|der|unsere[rnm]?|eure[rnm]?|ganze[nr]?)\s+gemeinde\b/gi,"$1 Kirchengemeinde")
+    .replace(/\bkollekte\b/gi,"Spendensammlung")
+    .replace(/\bfürbitten?\b/gi,"Fürbittgebet")
+    .replace(/\bgottesdienst\b/gi,"Gottesdienst");
+}
+function fixRussian(t){
+  return t.replace(/\bмуниципалитет\w*/gi,"община").replace(/\bколлекци[яюи]\b/gi,"сбор пожертвований");
+}
+async function fetchT(url,ms=6000){
+  const c=new AbortController(); const h=setTimeout(()=>c.abort(),ms);
+  try{ const r=await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ clearTimeout(h); }
+}
+async function translate(de){
+  const q=encodeURIComponent(prepGerman(de));
+  try{
+    const j=await fetchT("https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=ru&dt=t&q="+q);
+    const s=(j[0]||[]).map(x=>x[0]).join("").trim(); if(s) return fixRussian(s);
+  }catch(e){}
+  try{
+    const j=await fetchT("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=de&tl=ru&q="+q);
+    const s=(Array.isArray(j)?(Array.isArray(j[0])?j[0][0]:j[0]):"")||""; if(s.trim()) return fixRussian(s.trim());
+  }catch(e){}
+  try{
+    const j=await fetchT("https://api.mymemory.translated.net/get?langpair=de|ru&q="+q,8000);
+    const s=j&&j.responseData&&j.responseData.translatedText; if(s) return fixRussian(s);
+  }catch(e){}
+  throw new Error("offline");
+}
+let chain=Promise.resolve(), failCount=0;
+function handleGerman(de){
+  de=de.replace(/\s+/g," ").trim();
+  if(de.split(" ").length<2 && !/amen|halleluja/i.test(de)) return;
+  chain = chain.then(async ()=>{
+    if(checkLiturgy(de)) return;
+    checkBible(de);
+    try{
+      const ru=await translate(de); failCount=0;
+      addLine(ru,de); speak(ru);
+      if(running) setStatus("Слушаю… · Hört zu","on");
+    }catch(e){
+      failCount++; addLine("⚠️ Нет интернета – перевод не удался", de);
+      setStatus("Kein Internet für die Übersetzung","err");
+    }
+  });
+}
+
+/* ================= Spracherkennung (Deutsch) ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, running=false, paused=false, committed={}, lastIdx=-1, lastText="", stableTimer=null, wakeLock=null, restartFails=0;
+function commitUpTo(i,text,upto){
+  const from=committed[i]||0; if(upto<=from) return;
+  const piece=text.slice(from,upto); committed[i]=upto; handleGerman(piece);
+}
+function onResult(e){
+  restartFails=0;
+  let interimShow="";
+  for(let i=e.resultIndex;i<e.results.length;i++){
+    const r=e.results[i], text=r[0].transcript;
+    if(r.isFinal){ commitUpTo(i,text,text.length); }
+    else{
+      const from=committed[i]||0;
+      // ganze Sätze sofort übersetzen, nicht aufs Ende warten
+      const rest=text.slice(from); const m=rest.match(/^[\s\S]*[.!?](?=\s)/);
+      if(m && m[0].trim().split(/\s+/).length>=3) commitUpTo(i,text,from+m[0].length);
+      // sehr lange ohne Punkt → an Wortgrenze abschneiden
+      const rest2=text.slice(committed[i]||0), words=rest2.trim().split(/\s+/);
+      if(words.length>28){ const cut=rest2.indexOf(words.slice(0,22).join(" "))+words.slice(0,22).join(" ").length; commitUpTo(i,text,(committed[i]||0)+cut); }
+      interimShow+=text.slice(committed[i]||0);
+      lastIdx=i; lastText=text;
+    }
+  }
+  live.textContent = interimShow.trim() ? "🎤 "+interimShow.trim() : "";
+  // Pause im Sprechen → Rest übersetzen
+  clearTimeout(stableTimer);
+  if(interimShow.trim()) stableTimer=setTimeout(flushInterim,1800);
+}
+function flushInterim(){
+  if(lastIdx<0) return;
+  const rest=lastText.slice(committed[lastIdx]||0).trim();
+  if(rest.split(/\s+/).length>=3) commitUpTo(lastIdx,lastText,lastText.length);
+}
+function newRec(){
+  const r=new SR(); r.lang="de-DE"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+  r.onresult=onResult;
+  r.onerror=(e)=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      stop(); setStatus("Mikrofon nicht erlaubt","err");
+      toast("Bitte Mikrofon erlauben. iPhone: Einstellungen → Safari → Mikrofon → Erlauben. Und Diktieren muss an sein.",8000);
+    } else if(e.error==="network"){ setStatus("Kein Internet (Spracherkennung)","err"); }
+  };
+  r.onend=()=>{
+    flushInterim(); committed={}; lastIdx=-1; lastText="";
+    if(running && !paused){
+      restartFails++;
+      setTimeout(()=>{ if(running&&!paused){ try{ rec=newRec(); rec.start(); }catch(e){} } }, restartFails>5?1500:150);
+    }
+  };
+  return r;
+}
+function pauseRec(p){
+  if(!running) return;
+  if(p && !paused){ paused=true; try{rec.stop()}catch(e){} }
+  else if(!p && paused){ paused=false; try{ rec=newRec(); rec.start(); }catch(e){} }
+}
+async function keepAwake(){
+  try{ if("wakeLock" in navigator){ wakeLock=await navigator.wakeLock.request("screen"); } }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && running) keepAwake(); });
+async function start(){
+  if(!SR){ toast("Dieser Browser kann keine Sprache erkennen. iPhone: in Safari öffnen. Android: in Chrome öffnen.",8000); return; }
+  // Stimme mit dem Tippen „freischalten“ (iOS)
+  if(synth){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; synth.speak(u); }
+  running=true; paused=false; restartFails=0; committed={};
+  try{ rec=newRec(); rec.start(); }catch(e){}
+  keepAwake();
+  $("big").classList.add("stop"); $("big").innerHTML="СТОП<small>Stopp</small>";
+  setStatus("Слушаю… · Hört zu","on");
+}
+function stop(){
+  running=false; paused=false; clearTimeout(stableTimer);
+  try{ rec&&rec.stop(); }catch(e){}
+  if(wakeLock){ try{wakeLock.release()}catch(e){} wakeLock=null; }
+  live.textContent="";
+  $("big").classList.remove("stop"); $("big").innerHTML="СТАРТ<small>Start</small>";
+  setStatus("Пауза · Pausiert","");
+}
+$("big").onclick=()=> running?stop():start();
+
+/* ================= Bedienung ================= */
+function setSize(n){ S.size=Math.max(18,Math.min(56,n)); document.documentElement.style.setProperty("--size",S.size+"px"); save(); }
+$("bigger").onclick=()=>setSize(S.size+4);
+$("smaller").onclick=()=>setSize(S.size-4);
+$("openSettings").onclick=()=>{ loadVoices(); $("settings").classList.add("open"); };
+$("closeSettings").onclick=()=>$("settings").classList.remove("open");
+$("voice").onchange=e=>{ S.voice=e.target.value; save(); };
+$("rate").value=S.rate; $("rateVal").textContent=(+S.rate).toFixed(2);
+$("rate").oninput=e=>{ S.rate=+e.target.value; $("rateVal").textContent=S.rate.toFixed(2); save(); };
+for(const k of ["speakOn","noHeadphones","liturgyOn","bibleOn","showDe"]){ $(k).checked=S[k]; $(k).onchange=e=>{ S[k]=e.target.checked; save(); }; }
+$("testVoice").onclick=()=>{ if(synth) synth.cancel(); pending=0; speak("Здравствуй, дедушка! Я буду переводить для тебя богослужение.",true); };
+$("testTranslate").onclick=()=>{
+  const t=$("testText").value.trim(); if(!t) return;
+  $("settings").classList.remove("open");
+  const parts=t.match(/[^.!?]+[.!?]*/g)||[t]; parts.forEach(p=>handleGerman(p));
+};
+$("clearFeed").onclick=()=>{ feed.innerHTML='<div class="empty" id="empty"><b>Нажмите «СТАРТ»</b>Перевод появится здесь<br>и будет прочитан вслух.</div>'; $("settings").classList.remove("open"); };
+if(!SR) setStatus("Bitte in Safari (iPhone) oder Chrome (Android) öffnen","err");
+</script>
+</body>
+</html>
