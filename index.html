@@ -94,6 +94,33 @@
   <div class="panel">
     <h2><span>Einstellungen</span><button class="iconbtn" id="closeSettings">✕</button></h2>
 
+    <div class="grp" style="border-color:#2f6fd6">
+      <h3 style="color:#6ea8ff">🟦 Microsoft-Modus (beste Qualität)</h3>
+      <p class="hint">Gleiche Technik wie die Microsoft-Translator-App: Erkennung, Übersetzung und natürliche russische Stimme. Kostenlos bis ca. 5 Stunden pro Monat.</p>
+      <label>Schlüssel (KEY 1 aus Azure)</label>
+      <input id="azKey" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;background:#0c111b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px" placeholder="z. B. 8f3c…">
+      <label>Region (Speicherort / Location aus Azure)</label>
+      <select id="azRegion">
+        <option value="westeurope">West Europe</option><option value="germanywestcentral">Germany West Central</option>
+        <option value="northeurope">North Europe</option><option value="francecentral">France Central</option>
+        <option value="swedencentral">Sweden Central</option><option value="switzerlandnorth">Switzerland North</option>
+        <option value="uksouth">UK South</option><option value="eastus">East US</option><option value="westus2">West US 2</option>
+      </select>
+      <div class="row"><span>Microsoft benutzen</span><label class="switch"><input type="checkbox" id="useMs"><i></i></label></div>
+      <div class="row"><span>Microsoft-Stimme (klingt am natürlichsten)</span><label class="switch"><input type="checkbox" id="msVoiceOn"><i></i></label></div>
+      <label>Stimme</label>
+      <select id="msVoice">
+        <option value="ru-RU-SvetlanaNeural">Svetlana (Frau)</option>
+        <option value="ru-RU-DmitryNeural">Dmitry (Mann)</option>
+        <option value="ru-RU-DariyaNeural">Dariya (Frau)</option>
+      </select>
+      <label>Übersetzen nach Sprechpause von: <b id="msSilVal"></b></label>
+      <input type="range" id="msSilence" min="300" max="1500" step="50">
+      <button class="btn gold" id="azTest">Schlüssel testen</button>
+      <button class="btn" id="azLink">Link für Opas Handy kopieren</button>
+      <p class="hint" id="azState"></p>
+    </div>
+
     <div class="grp">
       <h3>🔊 Russische Stimme</h3>
       <select id="voice"></select>
@@ -145,18 +172,21 @@
       <p class="hint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und an Claude schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center">Opa-Dolmetscher · v2.1</p>
+    <p class="hint" style="text-align:center">Opa-Dolmetscher · v3.0</p>
   </div>
 </div>
 <div id="toast"></div>
 
+<script src="speech-sdk.js"></script>
 <script>
 "use strict";
 /* ================= Einstellungen ================= */
 const S = Object.assign({
-  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:1000, maxPhraseMs:8000, v:5
+  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:1000, maxPhraseMs:8000, v:5,
+  azKey:"", azRegion:"westeurope", useMs:true, msVoiceOn:true, msVoice:"ru-RU-SvetlanaNeural", msSilence:600
 }, (()=>{ try{return JSON.parse(localStorage.getItem("opa-settings")||"{}")}catch(e){return {}} })());
 if(!S.v || S.v<5){ S.pauseMs=1000; S.maxPhraseMs=8000; S.v=5; }
+try{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get("az")){ S.azKey=h.get("az"); if(h.get("r")) S.azRegion=h.get("r"); localStorage.setItem("opa-settings",JSON.stringify(S)); history.replaceState(null,"",location.pathname); } }catch(e){}
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
 document.documentElement.style.setProperty("--size", S.size+"px");
@@ -214,6 +244,7 @@ function splitForSpeech(t){
   if(cur.trim()) out.push(cur); return out;
 }
 function speak(text,force){
+  if((S.speakOn||force) && text.trim() && S.msVoiceOn && msReady()){ msSpeak(text); return; }
   if(!synth || (!S.speakOn && !force) || !text.trim()) return;
   if(pending>7){ synth.cancel(); pending=0; }   // zu weit hinterher → aufholen
   for(const part of splitForSpeech(text)){
@@ -431,6 +462,14 @@ async function keepAwake(){
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && running) keepAwake(); });
 async function start(){
+  if(S.useMs && msReady()){
+    unlockAudio();
+    running=true; paused=false;
+    msStart(); keepAwake();
+    $("big").classList.add("stop"); $("big").innerHTML="СТОП<small>Stopp</small>";
+    setStatus("Подключение… · Verbinde mit Microsoft","on");
+    return;
+  }
   if(!SR){ toast("Dieser Browser kann keine Sprache erkennen. iPhone: in Safari öffnen. Android: in Chrome öffnen.",8000); return; }
   // Stimme mit dem Tippen „freischalten“ (iOS)
   if(synth){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; synth.speak(u); }
@@ -441,6 +480,7 @@ async function start(){
   setStatus("Слушаю… · Hört zu","on");
 }
 function stop(){
+  msStop();
   commitNew();
   running=false; paused=false; clearPhraseTimers(); clearInterval(watchT); needTap=false; $("big").style.background="";
   killRec();
@@ -450,6 +490,128 @@ function stop(){
   setStatus("Пауза · Pausiert","");
 }
 $("big").onclick=()=>{ if(running && needTap){ startSession(true); return; } running?stop():start(); };
+
+
+/* ================= Microsoft-Modus (wie Microsoft Translator) =================
+   Erkennung + Übersetzung + natürliche Stimme laufen über Microsoft Azure Speech –
+   dieselbe Technik wie in der Microsoft-Translator-App. */
+const CHURCH_WORDS=["Gottesdienst","Gemeinde","Halleluja","Amen","Abendmahl","Predigt","Evangelium","Psalm","Vaterunser","Heiliger Geist","Jesus Christus","Segen","Kollekte","Fürbitte","Apostelgeschichte","Offenbarung","Korinther","Epheser","Philipper","Hebräer","Gnade","Barmherzigkeit","Auferstehung","Kreuz","Sünde","Vergebung"];
+function msKey(){ return (S.azKey||"").trim(); }
+function msRegion(){ return (S.azRegion||"westeurope").trim().toLowerCase().replace(/\s+/g,""); }
+function msReady(){ return !!(window.SpeechSDK && msKey()); }
+let msEverOk=false, msRec=null, msSynth=null, msAudio=null, playChain=Promise.resolve(), msPending=0, msRestarts=0;
+function unlockAudio(){
+  if(!msAudio){ msAudio=new Audio(); msAudio.setAttribute("playsinline",""); }
+  // kurze Stille abspielen, damit iPhone später automatisch abspielen darf
+  const sr=8000,n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  const w=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  msAudio.src=URL.createObjectURL(new Blob([b],{type:"audio/wav"})); msAudio.play().catch(()=>{});
+  if(synth){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; synth.speak(u); }
+}
+function msStart(){
+  const sdk=window.SpeechSDK;
+  let cfg;
+  try{
+    cfg=sdk.SpeechTranslationConfig.fromSubscription(msKey(), msRegion());
+    cfg.speechRecognitionLanguage="de-DE"; cfg.addTargetLanguage("ru");
+    cfg.setProperty(sdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, String(S.msSilence));
+    try{ cfg.setProfanity(sdk.ProfanityOption.Raw); }catch(e){}
+  }catch(e){ log("MS Konfig-Fehler: "+e.message); toast("Microsoft-Einstellungen fehlerhaft: "+e.message,8000); stop(); return; }
+  const r=new sdk.TranslationRecognizer(cfg, sdk.AudioConfig.fromDefaultMicrophoneInput());
+  msRec=r;
+  try{ const pl=sdk.PhraseListGrammar.fromRecognizer(r); CHURCH_WORDS.forEach(w=>pl.addPhrase(w)); }catch(e){}
+  r.recognizing=(x,e)=>{
+    if(r!==msRec) return;
+    const ru=e.result.translations && e.result.translations.get("ru");
+    live.textContent = ru ? "🇷🇺 "+ru : (e.result.text ? "🎤 "+e.result.text : "");
+  };
+  r.recognized=(x,e)=>{
+    if(r!==msRec) return;
+    if(e.result.reason===sdk.ResultReason.TranslatedSpeech){
+      const de=(e.result.text||"").trim(), ru=(e.result.translations.get("ru")||"").trim();
+      live.textContent=""; msRestarts=0; msEverOk=true;
+      if(de && ru){ log("MS: "+de); msHandle(de,ru); }
+    }
+  };
+  r.canceled=(x,e)=>{
+    if(r!==msRec) return;
+    const det=e.errorDetails||"";
+    log("MS abgebrochen: "+det);
+    if(/401|403|auth|unauthori|forbidden|invalid.*key|subscription/i.test(det) || (/1006/.test(det) && !msEverOk && msRestarts>=2)){
+      stop(); setStatus("Microsoft nicht erreichbar","err");
+      toast("Microsoft nicht erreichbar: Schlüssel oder Region falsch – oder kein Internet. Unter ⚙️ „Schlüssel testen“ drücken.",10000);
+    } else if(/quota|429|limit/i.test(det)){
+      stop(); setStatus("Microsoft-Freikontingent aufgebraucht","err");
+      toast("Das kostenlose Microsoft-Kontingent für diesen Monat ist aufgebraucht. Unter ⚙️ „Microsoft benutzen“ ausschalten, dann läuft die einfache Version.",10000);
+    } else { msRestart(); }
+  };
+  r.sessionStopped=()=>{ if(r===msRec){ log("MS Sitzung beendet"); msRestart(); } };
+  r.startContinuousRecognitionAsync(
+    ()=>{ if(r===msRec){ msEverOk=msEverOk||false; log("MS hört zu ("+msRegion()+")"); setStatus("Слушаю… · Hört zu (Microsoft)","on"); } },
+    (err)=>{ log("MS Startfehler: "+err); if(/permission|notallowed|denied/i.test(String(err))){ stop(); toast("Bitte Mikrofon erlauben (Einstellungen → Safari → Mikrofon).",8000);} else msRestart(); }
+  );
+}
+function msRestart(){
+  if(!running) return;
+  msRestarts++;
+  if(msRestarts>8){ stop(); setStatus("Keine Verbindung zu Microsoft","err"); toast("Keine Verbindung zu Microsoft. Internet prüfen und СТАРТ erneut drücken.",8000); return; }
+  setStatus("Verbindung wird erneuert…","on");
+  msStop(); setTimeout(()=>{ if(running) msStart(); }, 400*msRestarts);
+}
+function msStop(){
+  const r=msRec; msRec=null;
+  if(r){ r.recognizing=r.recognized=r.canceled=r.sessionStopped=null;
+    try{ r.stopContinuousRecognitionAsync(()=>{try{r.close()}catch(e){}},()=>{try{r.close()}catch(e){}}); }catch(e){ try{r.close()}catch(_){} } }
+}
+function msHandle(de,ru){
+  chain=chain.then(()=>{
+    if(checkLiturgy(de)) return;
+    checkBible(de);
+    const out=fixRussian(ru); addLine(out,de); speak(out);
+  });
+}
+function escXml(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function msSpeak(text){
+  const sdk=window.SpeechSDK;
+  if(!msSynth){
+    const c=sdk.SpeechConfig.fromSubscription(msKey(), msRegion());
+    c.speechSynthesisOutputFormat=sdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+    msSynth=new sdk.SpeechSynthesizer(c,null);
+  }
+  if(!msAudio) msAudio=new Audio();
+  if(msPending>6){ playChain=Promise.resolve(); msPending=0; try{msAudio.pause()}catch(e){} }   // weit hinterher → aufholen
+  const boost = msPending>3?25 : msPending>1?12 : 0;
+  const pct = Math.round((S.rate-1)*100)+boost;
+  const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ru-RU"><voice name="'+S.msVoice+'"><prosody rate="'+(pct>=0?"+":"")+pct+'%">'+escXml(text)+'</prosody></voice></speak>';
+  msPending++;
+  const audioP=new Promise(res=>{
+    try{ msSynth.speakSsmlAsync(ssml, r=>res(r && r.audioData && r.audioData.byteLength ? r.audioData : null), err=>{ log("Stimme Fehler: "+err); res(null); }); }
+    catch(e){ log("Stimme Fehler: "+e.message); res(null); }
+  });
+  playChain=playChain.then(async()=>{
+    const buf=await audioP;
+    if(buf) await playBuf(buf);
+    else await fallbackSpeak(text);
+    msPending=Math.max(0,msPending-1);
+  });
+}
+function playBuf(buf){
+  return new Promise(res=>{
+    const url=URL.createObjectURL(new Blob([buf],{type:"audio/mpeg"}));
+    const done=()=>{ URL.revokeObjectURL(url); res(); };
+    msAudio.onended=done; msAudio.onerror=done; msAudio.src=url;
+    msAudio.play().catch(()=>done());
+  });
+}
+function fallbackSpeak(text){
+  return new Promise(res=>{
+    if(!synth) return res();
+    const u=new SpeechSynthesisUtterance(text); const v=currentVoice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang="ru-RU";
+    u.rate=S.rate; u.onend=u.onerror=()=>res(); synth.speak(u);
+  });
+}
 
 /* ================= Bedienung ================= */
 function setSize(n){ S.size=Math.max(18,Math.min(56,n)); document.documentElement.style.setProperty("--size",S.size+"px"); save(); }
@@ -472,6 +634,42 @@ $("testTranslate").onclick=()=>{
   const parts=t.match(/[^.!?]+[.!?]*/g)||[t]; parts.forEach(p=>handleGerman(p));
 };
 $("clearFeed").onclick=()=>{ feed.innerHTML='<div class="empty" id="empty"><b>Нажмите «СТАРТ»</b>Перевод появится здесь<br>и будет прочитан вслух.</div>'; $("settings").classList.remove("open"); };
+
+/* Microsoft-Einstellungen */
+function azShow(){
+  const ok=msKey().length>=20;
+  $("azState").innerHTML = !window.SpeechSDK ? "⚠️ Microsoft-Baustein konnte nicht geladen werden (Internet?)."
+    : ok ? (S.useMs ? "✅ Microsoft-Modus ist aktiv." : "Schlüssel gespeichert, aber „Microsoft benutzen“ ist aus.")
+    : "Noch kein Schlüssel – die App läuft in der einfachen Safari-Version.";
+  $("msSilVal").textContent=(S.msSilence/1000).toFixed(2).replace(".",",")+" s";
+}
+$("azKey").value=S.azKey||""; $("azRegion").value=msRegion(); $("useMs").checked=S.useMs; $("msVoiceOn").checked=S.msVoiceOn; $("msVoice").value=S.msVoice; $("msSilence").value=S.msSilence;
+$("azKey").oninput=e=>{ S.azKey=e.target.value.trim(); msSynth=null; save(); azShow(); };
+$("azRegion").onchange=e=>{ S.azRegion=e.target.value; msSynth=null; save(); azShow(); };
+$("useMs").onchange=e=>{ S.useMs=e.target.checked; save(); azShow(); };
+$("msVoiceOn").onchange=e=>{ S.msVoiceOn=e.target.checked; save(); };
+$("msVoice").onchange=e=>{ S.msVoice=e.target.value; save(); };
+$("msSilence").oninput=e=>{ S.msSilence=+e.target.value; save(); azShow(); };
+$("azTest").onclick=()=>{
+  if(!msReady()){ $("azState").textContent="Bitte zuerst den Schlüssel eintragen."; return; }
+  unlockAudio(); msSynth=null; $("azState").textContent="Teste …";
+  const sdk=window.SpeechSDK, c=sdk.SpeechConfig.fromSubscription(msKey(), msRegion());
+  c.speechSynthesisOutputFormat=sdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
+  const t=new sdk.SpeechSynthesizer(c,null);
+  t.speakSsmlAsync('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ru-RU"><voice name="'+S.msVoice+'">Здравствуй, дедушка! Всё работает.</voice></speak>',
+    r=>{ t.close();
+      if(r.audioData && r.audioData.byteLength){ $("azState").innerHTML="✅ Schlüssel funktioniert! Du hörst gleich die Stimme."; playBuf(r.audioData); }
+      else { $("azState").innerHTML="❌ Microsoft lehnt ab: "+escXml(r.errorDetails||"unbekannt")+"<br>Schlüssel und Region prüfen."; log("Test: "+(r.errorDetails||"")); } },
+    err=>{ t.close(); $("azState").textContent="❌ Fehler: "+err; });
+};
+$("azLink").onclick=async()=>{
+  if(!msKey()){ $("azState").textContent="Erst den Schlüssel eintragen."; return; }
+  const url=location.origin+location.pathname+"#az="+encodeURIComponent(msKey())+"&r="+msRegion();
+  try{ await navigator.clipboard.writeText(url); $("azState").innerHTML="📋 Link kopiert. Schick ihn Opa per WhatsApp – beim Öffnen ist alles eingerichtet. <b>Nicht öffentlich teilen</b> (enthält deinen Schlüssel)."; }
+  catch(e){ prompt("Diesen Link auf Opas Handy öffnen:",url); }
+};
+azShow();
+
 log("Gerät: "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"").slice(0,90));
 if(!SR) setStatus("Bitte in Safari (iPhone) oder Chrome (Android) öffnen","err");
 </script>
