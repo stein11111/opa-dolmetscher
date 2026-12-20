@@ -30,23 +30,28 @@
   .hero{position:relative;min-height:360px;flex:none;overflow:hidden}
   .heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
   .heroshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,18,40,.72) 0%,rgba(8,18,40,.15) 45%,rgba(8,18,40,0) 62%,rgba(11,23,48,.95) 100%)}
-  .brand{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px;padding:22px 20px 0}
-  .dove{font-size:64px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)) grayscale(1) brightness(2.2)}
-  .brand h1{margin:0;font-size:40px;line-height:1.02;font-weight:750;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
-  .tagline{position:relative;z-index:2;text-align:center;font-size:18px;margin-top:10px;color:#eef3ff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+  .brand{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:26px 22px 0}
+  .logo{width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;flex:none}
+  .logo svg{width:40px;height:40px}
+  .brand h1{margin:0;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.6px;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+  .tagline{font-size:15px;margin-top:4px;color:rgba(235,242,255,.85);font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.5)}
   .homebody{padding:0 18px 26px;margin-top:-34px;position:relative;z-index:3}
-  .cta{width:100%;display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:24px;border:2px solid #4b97ff;
+  .cta{width:100%;display:flex;align-items:center;gap:16px;padding:18px 18px;border-radius:22px;border:1px solid rgba(140,190,255,.55);
     background:linear-gradient(180deg,#1f6fe0,#1450b8);color:#fff;text-align:left;cursor:pointer;
     box-shadow:0 10px 30px rgba(20,80,200,.45),inset 0 1px 0 rgba(255,255,255,.25)}
-  .cta .ic{width:52px;height:52px;flex:none}
-  .cta b{flex:1;font-size:24px;line-height:1.15;font-weight:700}
+  .cta .ic{width:46px;height:46px;flex:none;padding:9px;border-radius:14px;background:rgba(255,255,255,.16);box-sizing:content-box}
+  .ctatxt{flex:1;min-width:0}.cta b{display:block;font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.2px}.cta small{display:block;font-size:14px;opacity:.82;margin-top:4px;font-weight:500}
   .cta .chev{font-size:34px;opacity:.9}
-  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
-  .tile{background:linear-gradient(180deg,#f3f7ff,#dfe8f7);color:var(--tileTxt);border:none;border-radius:22px;
-    padding:20px 10px 18px;text-align:center;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 #fff;min-height:150px}
-  .tile svg{width:56px;height:56px;color:#0c2350}
-  .tile b{display:block;font-size:23px;margin-top:6px;font-weight:700}
-  .tile span{display:block;font-size:17px;margin-top:2px;color:#1d2f55}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .tile{background:linear-gradient(180deg,#f7f9fe,#e6edf8);color:var(--tileTxt);border:1px solid rgba(255,255,255,.7);border-radius:20px;
+    padding:16px 16px 16px;text-align:left;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.25);min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
+  .tile:active,.cta:active,.ctl:active,#big:active{transform:scale(.97)}
+  .tile svg{width:26px;height:26px;color:#fff;padding:10px;border-radius:14px;background:linear-gradient(180deg,#2b7cf0,#1450b8);box-sizing:content-box;box-shadow:0 4px 10px rgba(20,80,184,.35)}
+  .tile b{display:block;font-size:19px;margin-top:14px;font-weight:700;letter-spacing:-.2px}
+  .tile span{display:block;font-size:14px;margin-top:2px;color:#4a5b7d}
+  .homefoot{display:flex;align-items:center;justify-content:space-between;margin-top:18px;color:var(--dim);font-size:13px}
+  .chip{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:600;font-size:13px}
+  .chip.ok{color:#a8f0c9;border-color:rgba(53,208,127,.45);background:rgba(53,208,127,.1)}
   .running-banner{display:none;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(53,208,127,.15);
     border:1px solid rgba(53,208,127,.5);color:#bff3d6;font-size:16px;text-align:center;cursor:pointer}
   .running-banner.on{display:block}
@@ -55,18 +60,18 @@
   .topbar{display:flex;align-items:center;padding:10px 14px 6px;flex:none}
   .back{width:44px;height:44px;border:none;background:none;color:#fff;font-size:34px;line-height:1;cursor:pointer}
   .titlebox{flex:1;text-align:center;margin-right:44px}
-  .titlebox h2{margin:0;font-size:28px;font-weight:750;letter-spacing:-.3px}
-  #status{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;color:#dfe8fb;margin-top:4px}
-  #dot{width:13px;height:13px;border-radius:50%;background:#6b7894;flex:none}
+  .titlebox h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.3px}
+  #status{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;color:#c9d6ef;margin-top:3px;font-weight:500}
+  #dot{width:9px;height:9px;border-radius:50%;background:#6b7894;flex:none}
   #dot.on{background:var(--green);animation:pulse 1.6s infinite}
   #dot.err{background:var(--red)}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,208,127,.7)}70%{box-shadow:0 0 0 10px rgba(53,208,127,0)}100%{box-shadow:0 0 0 0 rgba(53,208,127,0)}}
-  .stage{position:relative;height:190px;flex:none;margin-top:8px;overflow:hidden}
+  .stage{position:relative;height:170px;flex:none;margin:8px 14px 0;overflow:hidden;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
   .stageimg{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
   .stageshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 40%,rgba(11,23,48,.55))}
-  .livebadge{position:absolute;left:16px;top:14px;background:var(--red);color:#fff;font-weight:800;font-size:17px;
-    padding:6px 14px 6px 12px;border-radius:20px;display:flex;align-items:center;gap:8px;letter-spacing:.5px;opacity:.35;transition:.3s}
-  .livebadge i{width:11px;height:11px;border-radius:50%;background:#fff;display:block}
+  .livebadge{position:absolute;left:12px;top:12px;background:var(--red);color:#fff;font-weight:700;font-size:13px;
+    padding:5px 11px 5px 9px;border-radius:20px;display:flex;align-items:center;gap:8px;letter-spacing:.5px;opacity:.35;transition:.3s}
+  .livebadge i{width:8px;height:8px;border-radius:50%;background:#fff;display:block}
   .livebadge.on{opacity:1}
   .livebadge.on i{animation:blink 1.2s infinite}
   @keyframes blink{50%{opacity:.25}}
@@ -82,9 +87,11 @@
   .lang .dd{margin-left:auto;font-size:18px;color:#cfd9f0}
   .arrow{font-size:22px;color:#fff;flex:none}
   #feed{flex:1;overflow-y:auto;padding:10px 14px 12px;scroll-behavior:smooth}
-  .tcard{background:linear-gradient(180deg,rgba(26,52,100,.92),rgba(19,40,79,.92));border:1px solid var(--line);border-radius:22px;
-    padding:18px 20px;margin-bottom:12px;opacity:.6;transition:opacity .3s}
-  .tcard.last{opacity:1;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .tcard{position:relative;background:linear-gradient(180deg,rgba(26,52,100,.92),rgba(19,40,79,.92));border:1px solid var(--line);border-radius:20px;
+    padding:16px 18px 16px 20px;margin-bottom:12px;opacity:.6;transition:opacity .3s}
+  .tcard.last{opacity:1;box-shadow:0 10px 30px rgba(0,0,0,.3);border-color:rgba(120,170,255,.45)}
+  .tcard.last:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:var(--blue2)}
+  .tm{font-size:12px;color:#8ea2c8;margin-bottom:6px;font-weight:600;letter-spacing:.3px}
   .tcard .ruwrap{display:flex;gap:12px;align-items:flex-start}
   .ru{flex:1;font-size:calc(var(--size) * .78);line-height:1.25;font-weight:700}
   .tcard.last .ru{font-size:var(--size)}
@@ -98,15 +105,16 @@
   #live{min-height:0;margin:0 14px 4px;padding:0 4px;color:var(--gold);font-size:calc(var(--size) * .62);line-height:1.3;flex:none;max-height:22vh;overflow:hidden}
   #live:empty{display:none}
   .controls{display:flex;align-items:center;justify-content:space-between;padding:8px 22px 16px;flex:none}
-  .ctl{width:96px;height:96px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:#fff;cursor:pointer;
+  .ctl{width:84px;height:84px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:#fff;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:17px}
-  .ctl svg{width:34px;height:34px}
+  .ctl svg{width:28px;height:28px}
+  .ctl{font-size:14px;font-weight:600}
   .ctl.on{border-color:#4b97ff;box-shadow:0 0 0 2px rgba(75,151,255,.35) inset}
   .ctl.off{opacity:.5}
-  #big{width:126px;height:126px;border-radius:50%;border:4px solid #5aa2ff;cursor:pointer;color:#fff;
+  #big{width:108px;height:108px;border-radius:50%;border:4px solid #5aa2ff;cursor:pointer;color:#fff;
     background:radial-gradient(circle at 50% 35%,#2c7cf0,#12409a);box-shadow:0 0 30px rgba(61,139,255,.6),inset 0 2px 0 rgba(255,255,255,.25);
     display:grid;place-items:center}
-  #big svg{width:54px;height:54px}
+  #big svg{width:44px;height:44px}
   #big.tap{border-color:var(--gold);background:radial-gradient(circle at 50% 35%,#f0c46a,#a87a1f);box-shadow:0 0 30px rgba(232,184,92,.7)}
   #big small{display:block;font-size:12px}
 
@@ -115,11 +123,11 @@
   .sheet.open{display:block}
   .panel{background:linear-gradient(180deg,var(--bg2),var(--bg1));max-width:560px;margin:0 auto;min-height:100%;
     padding:calc(env(safe-area-inset-top) + 14px) 18px 40px}
-  .panel h2{margin:4px 0 14px;font-size:24px;display:flex;align-items:center}
+  .panel h2{margin:4px 0 16px;font-size:28px;letter-spacing:-.4px;display:flex;align-items:center}
   .panel h2 span{flex:1}
   .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;width:44px;height:44px;font-size:20px;display:grid;place-items:center;cursor:pointer}
   .grp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
-  .grp h3{margin:0 0 10px;font-size:16px;color:var(--gold)}
+  .grp h3{margin:0 0 10px;font-size:13px;color:#8fbcff;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
   label{display:block;font-size:14px;color:var(--dim);margin:10px 0 6px}
   select,input[type=range],textarea{width:100%}
   select,textarea,input.txt{background:#0a1530;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;width:100%}
@@ -151,33 +159,36 @@
 <section class="screen" id="home">
   <div class="hero">
     <img src="img/hero-cross.jpg" alt="" class="heroimg"><div class="heroshade"></div>
-    <div class="brand"><div class="dove">🕊️</div><h1>Kirchen<br>Übersetzer</h1></div>
-    <div class="tagline">Live-Übersetzung im Gottesdienst</div>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 64 64" fill="none"><rect x="28.5" y="6" width="7" height="52" rx="2" fill="#fff"/><rect x="15" y="19" width="34" height="7" rx="2" fill="#fff"/><path d="M8 44c6-6 14-8 22-6" stroke="#9cc4ff" stroke-width="3.5" stroke-linecap="round"/><path d="M8 51c8-5 18-6 26-3" stroke="#9cc4ff" stroke-width="3.5" stroke-linecap="round" opacity=".6"/></svg></div>
+      <div><h1>Kirchen Übersetzer</h1><div class="tagline">Live-Übersetzung im Gottesdienst</div></div>
+    </div>
   </div>
   <div class="homebody">
     <button class="cta" id="ctaStart">
       <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="32" cy="32" r="6" fill="#fff" stroke="none"/><path d="M20 20a17 17 0 0 0 0 24M44 20a17 17 0 0 1 0 24M12 12a28 28 0 0 0 0 40M52 12a28 28 0 0 1 0 40"/></svg>
-      <b>Gottesdienst<br>jetzt übersetzen</b><span class="chev">›</span>
+      <div class="ctatxt"><b>Gottesdienst jetzt übersetzen</b><small id="ctaSub">Deutsch → Russisch</small></div><span class="chev">›</span>
     </button>
     <div class="running-banner" id="runBanner">● Übersetzung läuft – hier tippen zum Zurückkehren</div>
     <div class="tiles">
       <button class="tile" id="tileListen">
         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M12 40V32a20 20 0 0 1 40 0v8"/><rect x="8" y="38" width="12" height="18" rx="5" fill="currentColor"/><rect x="44" y="38" width="12" height="18" rx="5" fill="currentColor"/></svg>
-        <b>Zuhören</b><span>Live-Übersetzung</span>
+        <b>Zuhören</b><span>Live-Ansicht öffnen</span>
       </button>
       <button class="tile" id="tileBible">
         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"><path d="M32 16C26 12 16 11 8 12v36c8-1 18 0 24 4 6-4 16-5 24-4V12c-8-1-18 0-24 4z"/><path d="M32 16v36"/></svg>
-        <b>Bibel</b><span>übersetzen</span>
+        <b>Bibel</b><span>Vers übersetzen</span>
       </button>
       <button class="tile" id="tileLang">
         <svg viewBox="0 0 64 64" fill="currentColor"><circle cx="24" cy="20" r="9"/><circle cx="44" cy="22" r="7.5"/><path d="M6 50c0-10 8-17 18-17s18 7 18 17v4H6z"/><path d="M40 34c9 0 18 5 18 15v5H46v-4c0-6-2-11-6-16z"/></svg>
-        <b>Sprache</b><span>wählen</span>
+        <b>Sprache</b><span id="tileLangSub">Russisch</span>
       </button>
       <button class="tile" id="openSettings">
         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5"><circle cx="32" cy="32" r="9"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7"/><circle cx="32" cy="32" r="19"/></svg>
-        <b>Einstellungen</b><span>(einfach)</span>
+        <b>Einstellungen</b><span>Stimme &amp; Microsoft</span>
       </button>
     </div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.2</span></div>
   </div>
 </section>
 
@@ -217,7 +228,7 @@
 <!-- ================= BIBEL / TEXT ÜBERSETZEN ================= -->
 <div class="sheet" id="bibleSheet">
   <div class="panel">
-    <h2><span>📖 Bibel übersetzen</span><button class="iconbtn" data-close="bibleSheet">✕</button></h2>
+    <h2><span>Bibel übersetzen</span><button class="iconbtn" data-close="bibleSheet">✕</button></h2>
     <div class="grp">
       <h3>Bibelstelle oder Text eingeben</h3>
       <p class="hint">z. B. „Johannes 3, 16“ oder ein deutscher Bibelvers / Liedtext. Die App zeigt die Übersetzung und liest sie vor.</p>
@@ -243,7 +254,7 @@
     <h2><span>Einstellungen</span><button class="iconbtn" id="closeSettings">✕</button></h2>
 
     <div class="grp" style="border-color:#2f6fd6">
-      <h3 style="color:#6ea8ff">🟦 Microsoft-Modus (beste Qualität)</h3>
+      <h3 style="color:#8fbcff">Microsoft-Modus <span style="font-weight:500;color:var(--dim)">· beste Qualität</span></h3>
       <p class="hint">Gleiche Technik wie die Microsoft-Translator-App: Erkennung, Übersetzung und natürliche russische Stimme. Kostenlos bis ca. 5 Stunden pro Monat.</p>
       <label>Schlüssel (KEY 1 aus Azure)</label>
       <input id="azKey" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;background:#0c111b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px" placeholder="z. B. 8f3c…">
@@ -270,7 +281,7 @@
     </div>
 
     <div class="grp">
-      <h3>🔊 Russische Stimme</h3>
+      <h3>iPhone-Stimme (ohne Microsoft)</h3>
       <select id="voice"></select>
       <label>Sprechtempo: <b id="rateVal">1.0</b></label>
       <input type="range" id="rate" min="0.7" max="1.5" step="0.05" value="1">
@@ -281,7 +292,7 @@
     </div>
 
     <div class="grp">
-      <h3>⚡ Geschwindigkeit</h3>
+      <h3>Geschwindigkeit (einfacher Modus)</h3>
       <label>Übersetzen, sobald der Sprecher so kurz Luft holt: <b id="pauseVal"></b></label>
       <input type="range" id="pauseMs" min="400" max="2000" step="100">
       <label>Spätestens übersetzen nach: <b id="chunkVal"></b></label>
@@ -290,14 +301,14 @@
     </div>
 
     <div class="grp">
-      <h3>🧪 Probe ohne Kirche</h3>
+      <h3>Probe ohne Kirche</h3>
       <p class="hint">Deutschen Text eintippen → wird übersetzt und vorgelesen. Oder starte die App und spiel ein Gottesdienst-Video auf YouTube (z. B. am PC) laut ab.</p>
       <textarea id="testText" rows="3">Liebe Gemeinde, wir lesen heute aus Johannes 3, Vers 16. Denn also hat Gott die Welt geliebt.</textarea>
       <button class="btn" id="testTranslate">Übersetzen &amp; vorlesen</button>
     </div>
 
     <div class="grp">
-      <h3>⛪ Gottesdienst-Extras</h3>
+      <h3>Gottesdienst-Extras</h3>
       <div class="row"><span>Vaterunser &amp; Segen als echter russischer Bibeltext</span><label class="switch"><input type="checkbox" id="liturgyOn" checked><i></i></label></div>
       <div class="row"><span>Bibelstellen auf Russisch anzeigen (z. B. „Иоанна 3:16“)</span><label class="switch"><input type="checkbox" id="bibleOn" checked><i></i></label></div>
       <div class="row"><span>Deutschen Originaltext klein mit anzeigen</span><label class="switch"><input type="checkbox" id="showDe" checked><i></i></label></div>
@@ -305,7 +316,7 @@
     </div>
 
     <div class="grp">
-      <h3>💡 Damit es am besten klappt</h3>
+      <h3>Damit es am besten klappt</h3>
       <p class="hint">
         <b>1. Kopfhörer mit Kabel</b> sind ideal. Bei Bluetooth-Kopfhörern nimmt das iPhone manchmal das Kopfhörer-Mikro statt des Handy-Mikros – dann versteht es den Pastor schlechter.<br><br>
         <b>2. Nah an den Lautsprecher</b> setzen, Handy mit dem Mikro (unten) Richtung Pastor/Lautsprecher halten oder hinlegen.<br><br>
@@ -316,11 +327,11 @@
       </p>
     </div>
     <div class="grp">
-      <h3>🔧 Fehlersuche</h3>
+      <h3>Fehlersuche</h3>
       <p class="hint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und an Claude schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center">Kirchen Übersetzer · v4.1<br>Fotos: Cdoncel und Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center">Kirchen Übersetzer · v4.2<br>Fotos: Cdoncel und Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 <div id="toast"></div>
@@ -365,6 +376,7 @@ function addLine(ru,de,special){
   const d=document.createElement("div");
   d.className="tcard last"+(special?" special":"");
   if(special){ const t=document.createElement("div"); t.className="tag"; t.textContent=special; d.appendChild(t); }
+  const tm=document.createElement("div"); tm.className="tm"; tm.textContent=new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); d.appendChild(tm);
   const w=document.createElement("div"); w.className="ruwrap";
   const r=document.createElement("div"); r.className="ru"; r.textContent=ru; w.appendChild(r);
   const b=document.createElement("button"); b.className="spk"; b.innerHTML=SPK; b.setAttribute("aria-label","Nochmal vorlesen");
@@ -809,6 +821,7 @@ $("clearFeed").onclick=()=>{ feed.innerHTML=emptyHTML(); $("settings").classList
 
 /* Microsoft-Einstellungen */
 function azShow(){
+  try{updateHome()}catch(e){}
   const ok=msKey().length>=20;
   $("azState").innerHTML = !window.SpeechSDK ? "⚠️ Microsoft-Baustein konnte nicht geladen werden (Internet?)."
     : ok ? (S.useMs ? "✅ Microsoft-Modus ist aktiv." : "Schlüssel gespeichert, aber „Microsoft benutzen“ ist aus.")
@@ -856,7 +869,13 @@ $("tileLang").onclick=()=>{ renderLangs(); openSheet("langSheet"); };
 $("langBtn").onclick=()=>{ renderLangs(); openSheet("langSheet"); };
 function updateAudioBtn(){ $("audioBtn").classList.toggle("on",S.speakOn); $("audioBtn").classList.toggle("off",!S.speakOn); $("audioLbl").textContent=S.speakOn?"Audio an":"Audio aus"; $("speakOn").checked=S.speakOn; }
 $("audioBtn").onclick=()=>{ S.speakOn=!S.speakOn; save(); updateAudioBtn(); if(!S.speakOn){ try{synth&&synth.cancel()}catch(e){} try{msAudio&&msAudio.pause()}catch(e){} } };
+function updateHome(){
+  const ms=S.useMs && msReady();
+  $("engineChip").textContent= ms ? "● Microsoft verbunden" : "Einfacher Modus"; $("engineChip").classList.toggle("ok",ms);
+  $("ctaSub").textContent="Deutsch → "+L().name; $("tileLangSub").textContent=L().name;
+}
 function updateLangUI(){
+  updateHome();
   $("tFlag").textContent=L().flag; $("tName").textContent=L().name;
   document.documentElement.lang=T();
   if($("empty")) feed.innerHTML=emptyHTML();
