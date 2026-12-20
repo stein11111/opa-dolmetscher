@@ -172,7 +172,7 @@
       <p class="hint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und an Claude schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center">Opa-Dolmetscher · v3.0</p>
+    <p class="hint" style="text-align:center">Opa-Dolmetscher · v3.1</p>
   </div>
 </div>
 <div id="toast"></div>
@@ -183,9 +183,10 @@
 /* ================= Einstellungen ================= */
 const S = Object.assign({
   voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:1000, maxPhraseMs:8000, v:5,
-  azKey:"", azRegion:"westeurope", useMs:true, msVoiceOn:true, msVoice:"ru-RU-SvetlanaNeural", msSilence:600
+  azKey:"", azRegion:"westeurope", useMs:true, msVoiceOn:true, msVoice:"ru-RU-SvetlanaNeural", msSilence:800
 }, (()=>{ try{return JSON.parse(localStorage.getItem("opa-settings")||"{}")}catch(e){return {}} })());
 if(!S.v || S.v<5){ S.pauseMs=1000; S.maxPhraseMs=8000; S.v=5; }
+if(S.v<6){ S.msSilence=800; S.v=6; }
 try{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get("az")){ S.azKey=h.get("az"); if(h.get("r")) S.azRegion=h.get("r"); localStorage.setItem("opa-settings",JSON.stringify(S)); history.replaceState(null,"",location.pathname); } }catch(e){}
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
