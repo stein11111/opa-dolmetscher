@@ -160,6 +160,7 @@
   .wbox button{width:100%;display:flex;align-items:center;gap:16px;padding:16px 18px;margin-bottom:12px;border-radius:18px;
     background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:24px;font-weight:650;cursor:pointer;text-align:left}
   .wbox button:active{background:rgba(61,139,255,.35)}
+  .wbox button.last{border-color:#4b97ff;background:rgba(61,139,255,.22)}
   .wbox .flag{width:40px;height:40px;font-size:28px}
   #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#1c2f57;color:#fff;border:1px solid var(--line);
     padding:12px 18px;border-radius:14px;font-size:15px;max-width:90%;display:none;z-index:20;text-align:center}
@@ -200,7 +201,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.3</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.4</span></div>
   </div>
 </section>
 
@@ -344,7 +345,7 @@
       <p class="hint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und an Claude schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center">Kirchen Übersetzer · v4.3<br>Fotos: Cdoncel und Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center">Kirchen Übersetzer · v4.4<br>Fotos: Cdoncel und Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -948,6 +949,7 @@ document.querySelectorAll("#welcome [data-ui]").forEach(b=>b.onclick=()=>{
   S.uiLang=b.dataset.ui; if(S.uiLang==="ru"||S.uiLang==="uk") S.target=S.uiLang; save();
   loadVoices(); updateLangUI(); applyUI(); $("welcome").classList.remove("open");
 });
+function markWelcome(){ document.querySelectorAll("#welcome [data-ui]").forEach(b=>b.classList.toggle("last",b.dataset.ui===S.uiLang)); }
 $("globeBtn").onclick=()=>{ renderUiList(); renderLangs(); openSheet("langSheet"); };
 
 /* ================= Navigation & neue Bedienung ================= */
@@ -1011,7 +1013,7 @@ setInterval(()=>{ const act=running && Date.now()-lastHeard<700;
   bars.forEach(b=>b.style.height=(act? 6+Math.random()*20 : 5)+"px"); },120);
 new MutationObserver(()=>{ if(live.textContent) lastHeard=Date.now(); }).observe(live,{childList:true,characterData:true,subtree:true});
 updateAudioBtn(); updateLangUI(); setPlay(); show("home");
-if(!S.uiLang) $("welcome").classList.add("open"); applyUI(); setStatus("Bereit","");
+$("welcome").classList.add("open"); markWelcome(); applyUI(); setStatus("Bereit","");
 
 log("Gerät: "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"").slice(0,90));
 if(!SR) setStatus("Bitte in Safari (iPhone) oder Chrome (Android) öffnen","err");
