@@ -201,7 +201,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.4</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.5</span></div>
   </div>
 </section>
 
@@ -265,87 +265,80 @@
 
 <div class="sheet" id="settings">
   <div class="panel">
-    <h2><span>Einstellungen</span><button class="iconbtn" id="closeSettings">✕</button></h2>
+    <h2><span data-i18n="sTitle">Einstellungen</span><button class="iconbtn" id="closeSettings">✕</button></h2>
 
     <div class="grp" style="border-color:#2f6fd6">
-      <h3 style="color:#8fbcff">Microsoft-Modus <span style="font-weight:500;color:var(--dim)">· beste Qualität</span></h3>
-      <p class="hint">Gleiche Technik wie die Microsoft-Translator-App: Erkennung, Übersetzung und natürliche russische Stimme. Kostenlos bis ca. 5 Stunden pro Monat.</p>
-      <label>Schlüssel (KEY 1 aus Azure)</label>
-      <input id="azKey" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;background:#0c111b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px" placeholder="z. B. 8f3c…">
-      <label>Region (Speicherort / Location aus Azure)</label>
+      <h3 style="color:#8fbcff"><span data-i18n="sMsH">Microsoft-Modus</span> <span style="font-weight:500;color:var(--dim)" data-i18n="sMsH2">· beste Qualität</span></h3>
+      <p class="hint" data-i18n="sMsHint">Gleiche Technik wie die Microsoft-Translator-App: Erkennung, Übersetzung und natürliche Stimme. Kostenlos bis ca. 5 Stunden pro Monat.</p>
+      <label data-i18n="sKey">Schlüssel (KEY 1 aus Azure)</label>
+      <input id="azKey" autocomplete="off" autocapitalize="off" spellcheck="false" class="txt" data-i18n-ph="sKeyPh" placeholder="z. B. 8f3c…">
+      <label data-i18n="sRegion">Region (Speicherort aus Azure)</label>
       <select id="azRegion">
         <option value="westeurope">West Europe</option><option value="germanywestcentral">Germany West Central</option>
         <option value="northeurope">North Europe</option><option value="francecentral">France Central</option>
         <option value="swedencentral">Sweden Central</option><option value="switzerlandnorth">Switzerland North</option>
         <option value="uksouth">UK South</option><option value="eastus">East US</option><option value="westus2">West US 2</option>
       </select>
-      <div class="row"><span>Microsoft benutzen</span><label class="switch"><input type="checkbox" id="useMs"><i></i></label></div>
-      <div class="row"><span>Microsoft-Stimme (klingt am natürlichsten)</span><label class="switch"><input type="checkbox" id="msVoiceOn"><i></i></label></div>
-      <label>Stimme</label>
+      <div class="row"><span data-i18n="sUseMs">Microsoft benutzen</span><label class="switch"><input type="checkbox" id="useMs"><i></i></label></div>
+      <div class="row"><span data-i18n="sMsVoiceOn">Microsoft-Stimme (klingt am natürlichsten)</span><label class="switch"><input type="checkbox" id="msVoiceOn"><i></i></label></div>
+      <label data-i18n="sVoice">Stimme</label>
       <select id="msVoice">
-        <option value="ru-RU-SvetlanaNeural">Svetlana (Frau)</option>
-        <option value="ru-RU-DmitryNeural">Dmitry (Mann)</option>
-        <option value="ru-RU-DariyaNeural">Dariya (Frau)</option>
+        <option value="ru-RU-SvetlanaNeural" data-i18n="vSvet">Svetlana (Frau)</option>
+        <option value="ru-RU-DmitryNeural" data-i18n="vDmit">Dmitry (Mann)</option>
+        <option value="ru-RU-DariyaNeural" data-i18n="vDari">Dariya (Frau)</option>
       </select>
-      <label>Übersetzen nach Sprechpause von: <b id="msSilVal"></b></label>
+      <label><span data-i18n="sPause">Übersetzen nach Sprechpause von:</span> <b id="msSilVal"></b></label>
       <input type="range" id="msSilence" min="300" max="1500" step="50">
-      <button class="btn gold" id="azTest">Schlüssel testen</button>
-      <button class="btn" id="azLink">Link für Opas Handy kopieren</button>
+      <button class="btn gold" id="azTest" data-i18n="sTestKey">Schlüssel testen</button>
+      <button class="btn" id="azLink" data-i18n="sLink">Link für ein zweites Handy kopieren</button>
       <p class="hint" id="azState"></p>
     </div>
 
     <div class="grp">
-      <h3>iPhone-Stimme (ohne Microsoft)</h3>
+      <h3 data-i18n="sPhoneVoiceH">Handy-Stimme (ohne Microsoft)</h3>
       <select id="voice"></select>
-      <label>Sprechtempo: <b id="rateVal">1.0</b></label>
+      <label><span data-i18n="sRate">Sprechtempo:</span> <b id="rateVal">1.0</b></label>
       <input type="range" id="rate" min="0.7" max="1.5" step="0.05" value="1">
-      <div class="row"><span>Übersetzung vorlesen</span><label class="switch"><input type="checkbox" id="speakOn" checked><i></i></label></div>
-      <div class="row"><span>Ohne Kopfhörer (Mikro pausiert, während die Stimme spricht)</span><label class="switch"><input type="checkbox" id="noHeadphones"><i></i></label></div>
-      <button class="btn gold" id="testVoice">Stimme testen</button>
+      <div class="row"><span data-i18n="sSpeakOn">Übersetzung vorlesen</span><label class="switch"><input type="checkbox" id="speakOn" checked><i></i></label></div>
+      <div class="row"><span data-i18n="sNoHead">Ohne Kopfhörer (Mikro pausiert, während die Stimme spricht)</span><label class="switch"><input type="checkbox" id="noHeadphones"><i></i></label></div>
+      <button class="btn gold" id="testVoice" data-i18n="sTestVoice">Stimme testen</button>
       <p class="hint" id="voiceHint"></p>
     </div>
 
     <div class="grp">
-      <h3>Geschwindigkeit (einfacher Modus)</h3>
-      <label>Übersetzen, sobald der Sprecher so kurz Luft holt: <b id="pauseVal"></b></label>
+      <h3 data-i18n="sSpeedH">Geschwindigkeit (einfacher Modus)</h3>
+      <label><span data-i18n="sPause2">Übersetzen nach einer Sprechpause von:</span> <b id="pauseVal"></b></label>
       <input type="range" id="pauseMs" min="400" max="2000" step="100">
-      <label>Spätestens übersetzen nach: <b id="chunkVal"></b></label>
+      <label><span data-i18n="sMax">Spätestens übersetzen nach:</span> <b id="chunkVal"></b></label>
       <input type="range" id="chunk" min="4000" max="15000" step="500">
-      <p class="hint">Der russische Text erscheint unten schon <b>während</b> gesprochen wird. Vorgelesen wird jeder Satzteil, sobald der Sprecher kurz Luft holt – so bleiben die Sätze vollständig und die Übersetzung stimmt. Standard: 1,0 s und 8 s. Wird nur ein Wort übersetzt → Pause höher stellen.</p>
+      <p class="hint" data-i18n="sSpeedHint">Der übersetzte Text erscheint schon, während gesprochen wird. Vorgelesen wird jeder Satz, sobald der Sprecher kurz Pause macht. Wird nur ein Wort übersetzt, die Pause höher stellen.</p>
     </div>
 
     <div class="grp">
-      <h3>Probe ohne Kirche</h3>
-      <p class="hint">Deutschen Text eintippen → wird übersetzt und vorgelesen. Oder starte die App und spiel ein Gottesdienst-Video auf YouTube (z. B. am PC) laut ab.</p>
+      <h3 data-i18n="sTryH">Probe ohne Kirche</h3>
+      <p class="hint" data-i18n="sTryHint">Deutschen Text eintippen – er wird übersetzt und vorgelesen. Oder die App starten und ein Gottesdienst-Video laut abspielen.</p>
       <textarea id="testText" rows="3">Liebe Gemeinde, wir lesen heute aus Johannes 3, Vers 16. Denn also hat Gott die Welt geliebt.</textarea>
-      <button class="btn" id="testTranslate">Übersetzen &amp; vorlesen</button>
+      <button class="btn" id="testTranslate" data-i18n="bibleGo">Übersetzen &amp; vorlesen</button>
     </div>
 
     <div class="grp">
-      <h3>Gottesdienst-Extras</h3>
-      <div class="row"><span>Vaterunser &amp; Segen als echter russischer Bibeltext</span><label class="switch"><input type="checkbox" id="liturgyOn" checked><i></i></label></div>
-      <div class="row"><span>Bibelstellen auf Russisch anzeigen (z. B. „Иоанна 3:16“)</span><label class="switch"><input type="checkbox" id="bibleOn" checked><i></i></label></div>
-      <div class="row"><span>Deutschen Originaltext klein mit anzeigen</span><label class="switch"><input type="checkbox" id="showDe" checked><i></i></label></div>
-      <button class="btn" id="clearFeed">Verlauf löschen</button>
+      <h3 data-i18n="sExtrasH">Gottesdienst-Extras</h3>
+      <div class="row"><span data-i18n="sLit">Vaterunser &amp; Segen als echter Bibeltext (nur Russisch)</span><label class="switch"><input type="checkbox" id="liturgyOn" checked><i></i></label></div>
+      <div class="row"><span data-i18n="sBib">Bibelstellen anzeigen, z. B. „Иоанна 3:16“ (nur Russisch)</span><label class="switch"><input type="checkbox" id="bibleOn" checked><i></i></label></div>
+      <div class="row"><span data-i18n="sShowDe">Deutschen Originaltext klein mit anzeigen</span><label class="switch"><input type="checkbox" id="showDe" checked><i></i></label></div>
+      <button class="btn" id="clearFeed" data-i18n="sClear">Verlauf löschen</button>
     </div>
 
     <div class="grp">
-      <h3>Damit es am besten klappt</h3>
-      <p class="hint">
-        <b>1. Kopfhörer mit Kabel</b> sind ideal. Bei Bluetooth-Kopfhörern nimmt das iPhone manchmal das Kopfhörer-Mikro statt des Handy-Mikros – dann versteht es den Pastor schlechter.<br><br>
-        <b>2. Nah an den Lautsprecher</b> setzen, Handy mit dem Mikro (unten) Richtung Pastor/Lautsprecher halten oder hinlegen.<br><br>
-        <b>3. Bessere Stimme laden (iPhone):</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Russisch → „Milena (Erweitert)“ oder „Yuri (Erweitert)“ laden. Danach die App neu laden und oben auswählen.<br><br>
-        <b>4. Diktieren muss an sein (iPhone):</b> Einstellungen → Allgemein → Tastatur → „Diktierfunktion aktivieren“.<br><br>
-        <b>5. Internet</b> wird für die Übersetzung gebraucht (mobile Daten reichen, ca. 5–10 MB pro Gottesdienst).<br><br>
-        <b>6. Bildschirm bleibt an</b>, solange die App läuft. Handy vorher laden – 1,5 Stunden kosten etwa 20–30 % Akku.
-      </p>
+      <h3 data-i18n="sTipsH">Damit es am besten klappt</h3>
+      <p class="hint" data-i18n-html="sTips"></p>
     </div>
     <div class="grp">
-      <h3>Fehlersuche</h3>
-      <p class="hint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und an Claude schicken.</p>
+      <h3 data-i18n="sDbgH">Fehlersuche</h3>
+      <p class="hint" data-i18n="sDbgHint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center">Kirchen Übersetzer · v4.4<br>Fotos: Cdoncel und Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.5<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -388,6 +381,51 @@ const T=()=>LANGS[S.target]?S.target:"ru";
 const L=()=>LANGS[T()];
 const isRu=()=>T()==="ru";
 function msVoiceName(){ return isRu()?S.msVoice:L().ms; }
+const UI={
+ de:{appName:"Kirchen Übersetzer",tagline:"Live-Übersetzung im Gottesdienst",cta:"Gottesdienst jetzt übersetzen",banner:"● Übersetzung läuft – hier tippen zum Zurückkehren",
+  tListen:"Zuhören",tListenS:"Live-Ansicht öffnen",tBible:"Bibel",tBibleS:"Vers übersetzen",tLang:"Sprache",tSet:"Einstellungen",tSetS:"Stimme & Microsoft",
+  liveTitle:"Live-Übersetzung",german:"Deutsch",speaker:"(Redner)",translation:"(Übersetzung)",textBtn:"Text",audioOn:"Audio an",audioOff:"Audio aus",
+  bibleTitle:"Bibel übersetzen",bibleH:"Bibelstelle oder Text eingeben",bibleHint:"z. B. „Johannes 3, 16“ oder ein deutscher Bibelvers. Die App zeigt die Übersetzung und liest sie vor.",bibleGo:"Übersetzen & vorlesen",
+  langTitle:"Sprache",appLangH:"Sprache der App",targetH:"Übersetzen in",targetHint:"Der Redner spricht Deutsch. In welche Sprache soll übersetzt werden?",
+  msOn:"● Microsoft verbunden",msOff:"Einfacher Modus",ready:"Bereit",running:"Gottesdienst läuft",paused:"Pausiert",connecting:"Verbinde mit Microsoft …",
+  reconnect:"Verbindung wird erneuert …",noNet:"Kein Internet",noMic:"Mikrofon nicht erlaubt",tapPlay:"Bitte einmal auf ▶ tippen",msFail:"Microsoft nicht erreichbar",
+  quota:"Microsoft-Kontingent aufgebraucht",textSize:"Textgröße",nowTarget:"Übersetzung jetzt:",translating:"Übersetze …",scripture:"Bibelstelle",error:"Fehler",
+  names:{ru:"Russisch",uk:"Ukrainisch",en:"Englisch",pl:"Polnisch",ro:"Rumänisch",tr:"Türkisch",ar:"Arabisch"}},
+ ru:{appName:"Переводчик в церкви",tagline:"Перевод богослужения в реальном времени",cta:"Начать перевод богослужения",banner:"● Перевод идёт – нажмите, чтобы вернуться",
+  tListen:"Слушать",tListenS:"Открыть перевод",tBible:"Библия",tBibleS:"Перевести стих",tLang:"Язык",tSet:"Настройки",tSetS:"Голос и Microsoft",
+  liveTitle:"Перевод",german:"Немецкий",speaker:"(проповедник)",translation:"(перевод)",textBtn:"Текст",audioOn:"Звук вкл.",audioOff:"Звук выкл.",
+  bibleTitle:"Перевести Библию",bibleH:"Место Писания или текст",bibleHint:"Например «Johannes 3, 16» или немецкий стих. Приложение покажет перевод и прочитает его.",bibleGo:"Перевести и прочитать",
+  langTitle:"Язык",appLangH:"Язык приложения",targetH:"Переводить на",targetHint:"Проповедник говорит по-немецки. На какой язык переводить?",
+  msOn:"● Microsoft подключён",msOff:"Простой режим",ready:"Готово",running:"Богослужение идёт",paused:"Пауза",connecting:"Подключение …",
+  reconnect:"Переподключение …",noNet:"Нет интернета",noMic:"Микрофон не разрешён",tapPlay:"Нажмите ▶ ещё раз",msFail:"Microsoft недоступен",
+  quota:"Бесплатный лимит Microsoft исчерпан",textSize:"Размер текста",nowTarget:"Теперь перевод на:",translating:"Перевожу …",scripture:"Место Писания",error:"Ошибка",
+  names:{ru:"Русский",uk:"Украинский",en:"Английский",pl:"Польский",ro:"Румынский",tr:"Турецкий",ar:"Арабский"}},
+ uk:{appName:"Перекладач у церкві",tagline:"Переклад богослужіння в реальному часі",cta:"Почати переклад богослужіння",banner:"● Переклад триває – натисніть, щоб повернутися",
+  tListen:"Слухати",tListenS:"Відкрити переклад",tBible:"Біблія",tBibleS:"Перекласти вірш",tLang:"Мова",tSet:"Налаштування",tSetS:"Голос і Microsoft",
+  liveTitle:"Переклад",german:"Німецька",speaker:"(проповідник)",translation:"(переклад)",textBtn:"Текст",audioOn:"Звук увімк.",audioOff:"Звук вимк.",
+  bibleTitle:"Перекласти Біблію",bibleH:"Місце Писання або текст",bibleHint:"Наприклад «Johannes 3, 16» або німецький вірш.",bibleGo:"Перекласти і прочитати",
+  langTitle:"Мова",appLangH:"Мова застосунку",targetH:"Перекладати на",targetHint:"Проповідник говорить німецькою. На яку мову перекладати?",
+  msOn:"● Microsoft підключено",msOff:"Простий режим",ready:"Готово",running:"Богослужіння триває",paused:"Пауза",connecting:"Підключення …",
+  reconnect:"Перепідключення …",noNet:"Немає інтернету",noMic:"Мікрофон не дозволено",tapPlay:"Натисніть ▶ ще раз",msFail:"Microsoft недоступний",
+  quota:"Безкоштовний ліміт Microsoft вичерпано",textSize:"Розмір тексту",nowTarget:"Тепер переклад на:",translating:"Перекладаю …",scripture:"Місце Писання",error:"Помилка",
+  names:{ru:"Російська",uk:"Українська",en:"Англійська",pl:"Польська",ro:"Румунська",tr:"Турецька",ar:"Арабська"}},
+ en:{appName:"Church Translator",tagline:"Live translation of the church service",cta:"Translate the service now",banner:"● Translation running – tap to go back",
+  tListen:"Listen",tListenS:"Open live view",tBible:"Bible",tBibleS:"Translate a verse",tLang:"Language",tSet:"Settings",tSetS:"Voice & Microsoft",
+  liveTitle:"Live translation",german:"German",speaker:"(speaker)",translation:"(translation)",textBtn:"Text",audioOn:"Audio on",audioOff:"Audio off",
+  bibleTitle:"Translate the Bible",bibleH:"Bible reference or text",bibleHint:"e.g. “Johannes 3, 16” or a German verse.",bibleGo:"Translate & read aloud",
+  langTitle:"Language",appLangH:"App language",targetH:"Translate into",targetHint:"The speaker speaks German. Which language should it be translated into?",
+  msOn:"● Microsoft connected",msOff:"Basic mode",ready:"Ready",running:"Service is running",paused:"Paused",connecting:"Connecting …",
+  reconnect:"Reconnecting …",noNet:"No internet",noMic:"Microphone not allowed",tapPlay:"Please tap ▶ again",msFail:"Microsoft not reachable",
+  quota:"Microsoft free quota used up",textSize:"Text size",nowTarget:"Now translating into:",translating:"Translating …",scripture:"Scripture",error:"Error",
+  names:{ru:"Russian",uk:"Ukrainian",en:"English",pl:"Polish",ro:"Romanian",tr:"Turkish",ar:"Arabic"}}
+};
+
+/* zusätzliche Übersetzungen (Einstellungen, Meldungen) */
+for(const [k,v] of Object.entries({"de": {"sTitle": "Einstellungen", "sMsH": "Microsoft-Modus", "sMsH2": "· beste Qualität", "sMsHint": "Gleiche Technik wie die Microsoft-Translator-App: Erkennung, Übersetzung und natürliche Stimme. Kostenlos bis ca. 5 Stunden pro Monat.", "sKey": "Schlüssel (KEY 1 aus Azure)", "sKeyPh": "z. B. 8f3c…", "sRegion": "Region (Speicherort aus Azure)", "sUseMs": "Microsoft benutzen", "sMsVoiceOn": "Microsoft-Stimme (klingt am natürlichsten)", "sVoice": "Stimme", "vSvet": "Svetlana (Frau)", "vDmit": "Dmitry (Mann)", "vDari": "Dariya (Frau)", "sPause": "Übersetzen nach Sprechpause von:", "sTestKey": "Schlüssel testen", "sLink": "Link für ein zweites Handy kopieren", "sPhoneVoiceH": "Handy-Stimme (ohne Microsoft)", "sRate": "Sprechtempo:", "sSpeakOn": "Übersetzung vorlesen", "sNoHead": "Ohne Kopfhörer (Mikro pausiert, während die Stimme spricht)", "sTestVoice": "Stimme testen", "sSpeedH": "Geschwindigkeit (einfacher Modus)", "sPause2": "Übersetzen nach einer Sprechpause von:", "sMax": "Spätestens übersetzen nach:", "sSpeedHint": "Der übersetzte Text erscheint schon, während gesprochen wird. Vorgelesen wird jeder Satz, sobald der Sprecher kurz Pause macht. Wird nur ein Wort übersetzt, die Pause höher stellen.", "sTryH": "Probe ohne Kirche", "sTryHint": "Deutschen Text eintippen – er wird übersetzt und vorgelesen. Oder die App starten und ein Gottesdienst-Video laut abspielen.", "sExtrasH": "Gottesdienst-Extras", "sLit": "Vaterunser & Segen als echter Bibeltext (nur Russisch)", "sBib": "Bibelstellen anzeigen, z. B. „Иоанна 3:16“ (nur Russisch)", "sShowDe": "Deutschen Originaltext klein mit anzeigen", "sClear": "Verlauf löschen", "sTipsH": "Damit es am besten klappt", "sTips": "<b>1. Kopfhörer mit Kabel</b> sind ideal. Bei Bluetooth-Kopfhörern nimmt das Handy manchmal das Kopfhörer-Mikrofon – dann versteht es den Pastor schlechter.<br><br><b>2. Nah an den Lautsprecher</b> setzen, das Handy-Mikrofon (unten) Richtung Pastor halten oder hinlegen.<br><br><b>3. Bessere Handy-Stimme (iPhone):</b> Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Russisch → „Milena (Erweitert)“ laden.<br><br><b>4. Diktieren muss an sein (iPhone):</b> Einstellungen → Allgemein → Tastatur → „Diktierfunktion aktivieren“.<br><br><b>5. Internet</b> wird gebraucht (mobile Daten reichen, ca. 20–40 MB pro Gottesdienst).<br><br><b>6. Der Bildschirm bleibt an</b>, solange die App läuft. Handy vorher laden.", "sDbgH": "Fehlersuche", "sDbgHint": "Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.", "sPhotos": "Fotos", "emptyB": "Drücken Sie ▶", "emptyT": "Die Übersetzung erscheint hier<br>und wird vorgelesen.", "noVoice": "Keine passende Stimme auf diesem Handy", "noVoiceHint": "⚠️ Auf diesem Handy ist keine Stimme für diese Sprache installiert. Siehe Tipp 3.", "best": "★ beste", "hq": "(hohe Qualität)", "goodVoice": "✅ Hochwertige Stimme gefunden:", "voiceTip": "Tipp: Eine natürlichere Stimme kann man kostenlos laden – siehe Tipp 3.", "sdkFail": "⚠️ Microsoft-Baustein konnte nicht geladen werden (Internet?).", "msActive": "✅ Microsoft-Modus ist aktiv.", "msOffSaved": "Schlüssel gespeichert, aber „Microsoft benutzen“ ist aus.", "noKey": "Noch kein Schlüssel – die App läuft im einfachen Modus.", "keyFirst": "Bitte zuerst den Schlüssel eintragen.", "testing": "Teste …", "keyOk": "✅ Schlüssel funktioniert! Gleich hört man die Stimme.", "keyBad": "❌ Microsoft lehnt ab:", "checkKey": "Schlüssel und Region prüfen.", "linkOk": "📋 Link kopiert. Auf dem anderen Handy öffnen – dann ist dort alles eingerichtet. <b>Nicht öffentlich teilen</b> (enthält den Schlüssel).", "linkPrompt": "Diesen Link auf dem anderen Handy öffnen:", "tMic": "Bitte Mikrofon erlauben. iPhone: Einstellungen → Safari → Mikrofon → Erlauben. Außerdem muss „Diktieren“ eingeschaltet sein.", "tBrowser": "Dieser Browser kann keine Sprache erkennen. iPhone: Safari benutzen. Android: Chrome benutzen.", "tMsCfg": "Microsoft-Einstellungen fehlerhaft:", "tMsFail": "Microsoft nicht erreichbar: Schlüssel oder Region falsch – oder kein Internet. In den Einstellungen „Schlüssel testen“ drücken.", "tQuota": "Das kostenlose Microsoft-Kontingent für diesen Monat ist aufgebraucht. In den Einstellungen „Microsoft benutzen“ ausschalten.", "tMic2": "Bitte Mikrofon erlauben (Einstellungen → Safari → Mikrofon).", "tNoConn": "Keine Verbindung zu Microsoft. Internet prüfen und ▶ erneut drücken.", "sec": "s", "unknown": "unbekannt"}, "ru": {"sTitle": "Настройки", "sMsH": "Режим Microsoft", "sMsH2": "· лучшее качество", "sMsHint": "Та же технология, что в приложении Microsoft Translator: распознавание, перевод и естественный голос. Бесплатно примерно до 5 часов в месяц.", "sKey": "Ключ (KEY 1 из Azure)", "sKeyPh": "например 8f3c…", "sRegion": "Регион (из Azure)", "sUseMs": "Использовать Microsoft", "sMsVoiceOn": "Голос Microsoft (самый естественный)", "sVoice": "Голос", "vSvet": "Светлана (женский)", "vDmit": "Дмитрий (мужской)", "vDari": "Дарья (женский)", "sPause": "Переводить после паузы:", "sTestKey": "Проверить ключ", "sLink": "Скопировать ссылку для другого телефона", "sPhoneVoiceH": "Голос телефона (без Microsoft)", "sRate": "Скорость речи:", "sSpeakOn": "Читать перевод вслух", "sNoHead": "Без наушников (микрофон на паузе, пока говорит голос)", "sTestVoice": "Проверить голос", "sSpeedH": "Скорость (простой режим)", "sPause2": "Переводить после паузы в речи:", "sMax": "Переводить не позже чем через:", "sSpeedHint": "Перевод появляется уже во время речи. Каждое предложение читается вслух, когда проповедник делает паузу. Если переводится только одно слово — увеличьте паузу.", "sTryH": "Проверка без церкви", "sTryHint": "Введите немецкий текст — он будет переведён и прочитан. Или запустите приложение и громко включите видео богослужения.", "sExtrasH": "Для богослужения", "sLit": "«Отче наш» и благословение — настоящий библейский текст (только русский)", "sBib": "Показывать места Писания, напр. «Иоанна 3:16» (только русский)", "sShowDe": "Показывать немецкий оригинал мелким шрифтом", "sClear": "Очистить историю", "sTipsH": "Чтобы всё работало лучше", "sTips": "<b>1. Проводные наушники</b> — лучше всего. С Bluetooth-наушниками телефон иногда берёт микрофон наушников и хуже слышит проповедника.<br><br><b>2. Сядьте ближе к колонке</b> и направьте микрофон телефона (внизу) в сторону проповедника.<br><br><b>3. Лучший голос (iPhone):</b> Настройки → Универсальный доступ → Устный контент → Голоса → Русский → загрузить «Милена (улучшенный)».<br><br><b>4. Диктовка должна быть включена (iPhone):</b> Настройки → Основные → Клавиатура → «Включение диктовки».<br><br><b>5. Нужен интернет</b> (мобильного достаточно, примерно 20–40 МБ за богослужение).<br><br><b>6. Экран остаётся включённым</b>, пока работает приложение. Зарядите телефон заранее.", "sDbgH": "Поиск ошибок", "sDbgHint": "Если что-то не работает: сделайте снимок экрана этого блока и отправьте.", "sPhotos": "Фото", "emptyB": "Нажмите ▶", "emptyT": "Перевод появится здесь<br>и будет прочитан вслух.", "noVoice": "На этом телефоне нет подходящего голоса", "noVoiceHint": "⚠️ На этом телефоне не установлен голос для этого языка. См. совет 3.", "best": "★ лучший", "hq": "(высокое качество)", "goodVoice": "✅ Найден качественный голос:", "voiceTip": "Совет: более естественный голос можно скачать бесплатно — см. совет 3.", "sdkFail": "⚠️ Не удалось загрузить модуль Microsoft (интернет?).", "msActive": "✅ Режим Microsoft включён.", "msOffSaved": "Ключ сохранён, но «Использовать Microsoft» выключено.", "noKey": "Ключа ещё нет — приложение работает в простом режиме.", "keyFirst": "Сначала введите ключ.", "testing": "Проверяю …", "keyOk": "✅ Ключ работает! Сейчас прозвучит голос.", "keyBad": "❌ Microsoft отклонил:", "checkKey": "Проверьте ключ и регион.", "linkOk": "📋 Ссылка скопирована. Откройте её на другом телефоне — там всё будет настроено. <b>Не публикуйте</b> (содержит ключ).", "linkPrompt": "Откройте эту ссылку на другом телефоне:", "tMic": "Разрешите микрофон. iPhone: Настройки → Safari → Микрофон → Разрешить. Также должна быть включена диктовка.", "tBrowser": "Этот браузер не распознаёт речь. iPhone: используйте Safari. Android: используйте Chrome.", "tMsCfg": "Ошибка настроек Microsoft:", "tMsFail": "Microsoft недоступен: неверный ключ или регион — или нет интернета. В настройках нажмите «Проверить ключ».", "tQuota": "Бесплатный лимит Microsoft на этот месяц исчерпан. В настройках выключите «Использовать Microsoft».", "tMic2": "Разрешите микрофон (Настройки → Safari → Микрофон).", "tNoConn": "Нет соединения с Microsoft. Проверьте интернет и снова нажмите ▶.", "sec": "с", "unknown": "неизвестно"}, "uk": {"sTitle": "Налаштування", "sMsH": "Режим Microsoft", "sMsH2": "· найкраща якість", "sMsHint": "Та сама технологія, що в Microsoft Translator: розпізнавання, переклад і природний голос. Безкоштовно приблизно до 5 годин на місяць.", "sKey": "Ключ (KEY 1 з Azure)", "sKeyPh": "наприклад 8f3c…", "sRegion": "Регіон (з Azure)", "sUseMs": "Використовувати Microsoft", "sMsVoiceOn": "Голос Microsoft (найприродніший)", "sVoice": "Голос", "vSvet": "Світлана (жіночий)", "vDmit": "Дмитро (чоловічий)", "vDari": "Дар'я (жіночий)", "sPause": "Перекладати після паузи:", "sTestKey": "Перевірити ключ", "sLink": "Скопіювати посилання для іншого телефону", "sPhoneVoiceH": "Голос телефону (без Microsoft)", "sRate": "Швидкість мовлення:", "sSpeakOn": "Читати переклад вголос", "sNoHead": "Без навушників (мікрофон на паузі, поки говорить голос)", "sTestVoice": "Перевірити голос", "sSpeedH": "Швидкість (простий режим)", "sPause2": "Перекладати після паузи в мовленні:", "sMax": "Перекладати не пізніше ніж через:", "sSpeedHint": "Переклад з'являється вже під час мовлення. Кожне речення читається вголос, коли проповідник робить паузу. Якщо перекладається лише одне слово — збільште паузу.", "sTryH": "Перевірка без церкви", "sTryHint": "Введіть німецький текст — його буде перекладено й прочитано. Або запустіть застосунок і голосно увімкніть відео богослужіння.", "sExtrasH": "Для богослужіння", "sLit": "«Отче наш» і благословення — справжній біблійний текст (лише російською)", "sBib": "Показувати місця Писання (лише російською)", "sShowDe": "Показувати німецький оригінал дрібним шрифтом", "sClear": "Очистити історію", "sTipsH": "Щоб усе працювало краще", "sTips": "<b>1. Дротові навушники</b> — найкраще. З Bluetooth-навушниками телефон іноді бере їхній мікрофон і гірше чує проповідника.<br><br><b>2. Сядьте ближче до колонки</b> й спрямуйте мікрофон телефону (знизу) на проповідника.<br><br><b>3. Кращий голос (iPhone):</b> Параметри → Доступність → Озвучений вміст → Голоси → завантажити покращений голос.<br><br><b>4. Диктування має бути увімкнене (iPhone):</b> Параметри → Загальні → Клавіатура → «Увімкнути диктування».<br><br><b>5. Потрібен інтернет</b> (мобільного достатньо, приблизно 20–40 МБ за богослужіння).<br><br><b>6. Екран залишається увімкненим</b>, поки працює застосунок. Зарядіть телефон заздалегідь.", "sDbgH": "Пошук помилок", "sDbgHint": "Якщо щось не працює: зробіть знімок екрана цього блоку й надішліть.", "sPhotos": "Фото", "emptyB": "Натисніть ▶", "emptyT": "Переклад з'явиться тут<br>і буде прочитаний вголос.", "noVoice": "На цьому телефоні немає відповідного голосу", "noVoiceHint": "⚠️ На цьому телефоні не встановлено голос для цієї мови. Див. пораду 3.", "best": "★ найкращий", "hq": "(висока якість)", "goodVoice": "✅ Знайдено якісний голос:", "voiceTip": "Порада: природніший голос можна завантажити безкоштовно — див. пораду 3.", "sdkFail": "⚠️ Не вдалося завантажити модуль Microsoft (інтернет?).", "msActive": "✅ Режим Microsoft увімкнено.", "msOffSaved": "Ключ збережено, але «Використовувати Microsoft» вимкнено.", "noKey": "Ключа ще немає — застосунок працює в простому режимі.", "keyFirst": "Спочатку введіть ключ.", "testing": "Перевіряю …", "keyOk": "✅ Ключ працює! Зараз пролунає голос.", "keyBad": "❌ Microsoft відхилив:", "checkKey": "Перевірте ключ і регіон.", "linkOk": "📋 Посилання скопійовано. Відкрийте його на іншому телефоні — там усе буде налаштовано. <b>Не публікуйте</b> (містить ключ).", "linkPrompt": "Відкрийте це посилання на іншому телефоні:", "tMic": "Дозвольте мікрофон. iPhone: Параметри → Safari → Мікрофон → Дозволити. Також має бути увімкнене диктування.", "tBrowser": "Цей браузер не розпізнає мовлення. iPhone: використовуйте Safari. Android: Chrome.", "tMsCfg": "Помилка налаштувань Microsoft:", "tMsFail": "Microsoft недоступний: неправильний ключ або регіон — або немає інтернету. У налаштуваннях натисніть «Перевірити ключ».", "tQuota": "Безкоштовний ліміт Microsoft на цей місяць вичерпано. У налаштуваннях вимкніть «Використовувати Microsoft».", "tMic2": "Дозвольте мікрофон (Параметри → Safari → Мікрофон).", "tNoConn": "Немає з'єднання з Microsoft. Перевірте інтернет і знову натисніть ▶.", "sec": "с", "unknown": "невідомо"}, "en": {"sTitle": "Settings", "sMsH": "Microsoft mode", "sMsH2": "· best quality", "sMsHint": "Same technology as the Microsoft Translator app: recognition, translation and a natural voice. Free for about 5 hours per month.", "sKey": "Key (KEY 1 from Azure)", "sKeyPh": "e.g. 8f3c…", "sRegion": "Region (from Azure)", "sUseMs": "Use Microsoft", "sMsVoiceOn": "Microsoft voice (most natural)", "sVoice": "Voice", "vSvet": "Svetlana (female)", "vDmit": "Dmitry (male)", "vDari": "Dariya (female)", "sPause": "Translate after a pause of:", "sTestKey": "Test key", "sLink": "Copy link for another phone", "sPhoneVoiceH": "Phone voice (without Microsoft)", "sRate": "Speaking rate:", "sSpeakOn": "Read translation aloud", "sNoHead": "No headphones (mic pauses while the voice speaks)", "sTestVoice": "Test voice", "sSpeedH": "Speed (basic mode)", "sPause2": "Translate after a speech pause of:", "sMax": "Translate at the latest after:", "sSpeedHint": "The translated text appears while the speaker is talking. Each sentence is read aloud as soon as the speaker pauses. If only one word gets translated, increase the pause.", "sTryH": "Test without church", "sTryHint": "Type German text – it is translated and read aloud. Or start the app and play a church service video out loud.", "sExtrasH": "Service extras", "sLit": "Lord's Prayer & blessing as real Bible text (Russian only)", "sBib": "Show Bible references (Russian only)", "sShowDe": "Show the German original in small text", "sClear": "Clear history", "sTipsH": "For best results", "sTips": "<b>1. Wired headphones</b> are ideal. With Bluetooth headphones the phone sometimes uses their microphone and hears the speaker worse.<br><br><b>2. Sit close to a loudspeaker</b> and point the phone's microphone (bottom) towards the speaker.<br><br><b>3. Better phone voice (iPhone):</b> Settings → Accessibility → Spoken Content → Voices → download an enhanced voice.<br><br><b>4. Dictation must be on (iPhone):</b> Settings → General → Keyboard → “Enable Dictation”.<br><br><b>5. Internet</b> is needed (mobile data is fine, about 20–40 MB per service).<br><br><b>6. The screen stays on</b> while the app runs. Charge the phone beforehand.", "sDbgH": "Troubleshooting", "sDbgHint": "If something doesn't work: take a screenshot of this box and send it.", "sPhotos": "Photos", "emptyB": "Press ▶", "emptyT": "The translation will appear here<br>and be read aloud.", "noVoice": "No suitable voice on this phone", "noVoiceHint": "⚠️ No voice for this language is installed on this phone. See tip 3.", "best": "★ best", "hq": "(high quality)", "goodVoice": "✅ High-quality voice found:", "voiceTip": "Tip: a more natural voice can be downloaded for free – see tip 3.", "sdkFail": "⚠️ Microsoft module could not be loaded (internet?).", "msActive": "✅ Microsoft mode is active.", "msOffSaved": "Key saved, but “Use Microsoft” is off.", "noKey": "No key yet – the app runs in basic mode.", "keyFirst": "Please enter the key first.", "testing": "Testing …", "keyOk": "✅ Key works! You will hear the voice now.", "keyBad": "❌ Microsoft refused:", "checkKey": "Check key and region.", "linkOk": "📋 Link copied. Open it on the other phone – everything will be set up there. <b>Don't share publicly</b> (contains the key).", "linkPrompt": "Open this link on the other phone:", "tMic": "Please allow the microphone. iPhone: Settings → Safari → Microphone → Allow. Dictation must also be on.", "tBrowser": "This browser can't recognise speech. iPhone: use Safari. Android: use Chrome.", "tMsCfg": "Microsoft settings error:", "tMsFail": "Microsoft not reachable: wrong key or region – or no internet. Press “Test key” in the settings.", "tQuota": "The free Microsoft quota for this month is used up. Turn off “Use Microsoft” in the settings.", "tMic2": "Please allow the microphone (Settings → Safari → Microphone).", "tNoConn": "No connection to Microsoft. Check the internet and press ▶ again.", "sec": "s", "unknown": "unknown"}})) Object.assign(UI[k],v);
+const UI_NAMES={ru:["🇷🇺","Русский"],uk:["🇺🇦","Українська"],de:["🇩🇪","Deutsch"],en:["🇬🇧","English"]};
+function U(k){ const l=UI[S.uiLang]||UI.de; return (k in l)?l[k]:UI.de[k]; }
+function LN(code){ return (UI[S.uiLang]||UI.de).names[code]||LANGS[code].name; }
+
 document.documentElement.style.setProperty("--size", S.size+"px");
 
 /* ================= Anzeige ================= */
@@ -395,7 +433,7 @@ const feed=$("feed"), live=$("live");
 function toast(msg,ms=3500){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
 function setStatus(txt,state){ const k=STATUS_MAP[txt]; const el=$("statusText"); el.dataset.key=k||""; el.textContent=k?U(k):txt; $("dot").className=state||""; }
 const SPK='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19h8l11-9v28l-11-9H8z" fill="currentColor"/><path d="M33 17a10 10 0 0 1 0 14M38 12a17 17 0 0 1 0 24"/></svg>';
-function emptyHTML(){ const e=L().empty; return '<div class="empty" id="empty"><b>'+e[0]+'</b>'+e[1]+'</div>'; }
+function emptyHTML(){ return '<div class="empty" id="empty"><b>'+U("emptyB")+'</b>'+U("emptyT")+'</div>'; }
 function addLine(ru,de,special){
   const e=$("empty"); if(e) e.remove();
   feed.querySelectorAll(".tcard.last").forEach(n=>n.classList.remove("last"));
@@ -430,15 +468,15 @@ function loadVoices(){
   if(!synth) return;
   voices = synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(T())).sort((a,b)=>voiceScore(b)-voiceScore(a));
   const sel=$("voice"); sel.innerHTML="";
-  if(!voices.length){ sel.innerHTML='<option>Keine russische Stimme gefunden</option>';
-    $("voiceHint").innerHTML="⚠️ Auf diesem Gerät ist keine russische Stimme installiert. Siehe Tipp 3 unten."; return; }
+  if(!voices.length){ sel.innerHTML='<option>'+U("noVoice")+'</option>';
+    $("voiceHint").innerHTML=U("noVoiceHint"); return; }
   voices.forEach((v,i)=>{ const o=document.createElement("option"); o.value=v.voiceURI||v.name;
-    o.textContent=v.name+(i===0?"  ★ beste":"")+(voiceScore(v)>=20?"  (hohe Qualität)":""); sel.appendChild(o); });
+    o.textContent=v.name+(i===0?"  "+U("best"):"")+(voiceScore(v)>=20?"  "+U("hq"):""); sel.appendChild(o); });
   if(S.voice && voices.some(v=>(v.voiceURI||v.name)===S.voice)) sel.value=S.voice; else S.voice=sel.value;
   const best=voices[0];
   $("voiceHint").innerHTML = voiceScore(best)>=20
-    ? "✅ Hochwertige Stimme gefunden: <b>"+best.name+"</b>"
-    : "Tipp: Eine natürlichere Stimme kannst du kostenlos laden – siehe Tipp 3 unten.";
+    ? U("goodVoice")+" <b>"+best.name+"</b>"
+    : U("voiceTip");
 }
 if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; setTimeout(loadVoices,800); setTimeout(loadVoices,2500); }
 function currentVoice(){ return voices.find(v=>(v.voiceURI||v.name)===S.voice)||voices[0]; }
@@ -565,7 +603,7 @@ function handleGerman(de){
     checkBible(de);
     const ru = job ? await job : null;
     if(ru){ failCount=0; addLine(ru,de); speak(ru); if(running) setStatus("Gottesdienst läuft","on"); }
-    else { failCount++; addLine("⚠️ Нет интернета – перевод не удался", de); setStatus("Kein Internet für die Übersetzung","err"); }
+    else { failCount++; addLine("⚠️ "+U("noNet"), de); setStatus("Kein Internet für die Übersetzung","err"); }
   });
 }
 function checkLiturgyMatch(de){ return S.liturgyOn && isRu() && (Date.now()<holdUntil || LITURGY.some(L=>L.re.test(de))); }
@@ -620,7 +658,7 @@ function startSession(fromTap){
     if(e.error==="not-allowed"||e.error==="service-not-allowed"){
       if(!everWorked){
         stop(); setStatus("Mikrofon nicht erlaubt","err");
-        toast("Bitte Mikrofon erlauben. iPhone: Einstellungen → Safari → Mikrofon → Erlauben. Außerdem muss „Diktieren“ eingeschaltet sein (Einstellungen → Allgemein → Tastatur).",9000);
+        toast(U("tMic"),9000);
       } else { needTap=true; tapHint(true); }
     } else if(e.error==="network"){ setStatus("Kein Internet (Spracherkennung)","err"); }
   };
@@ -680,7 +718,7 @@ async function start(){
     setStatus("Verbinde mit Microsoft …","on");
     return;
   }
-  if(!SR){ toast("Dieser Browser kann keine Sprache erkennen. iPhone: in Safari öffnen. Android: in Chrome öffnen.",8000); return; }
+  if(!SR){ toast(U("tBrowser"),8000); return; }
   // Stimme mit dem Tippen „freischalten“ (iOS)
   if(synth){ const u=new SpeechSynthesisUtterance(" "); u.volume=0; synth.speak(u); }
   running=true; paused=false; failStreak=0;
@@ -728,7 +766,7 @@ function msStart(){
     cfg.speechRecognitionLanguage="de-DE"; cfg.addTargetLanguage(T());
     cfg.setProperty(sdk.PropertyId.Speech_SegmentationSilenceTimeoutMs, String(S.msSilence));
     try{ cfg.setProfanity(sdk.ProfanityOption.Raw); }catch(e){}
-  }catch(e){ log("MS Konfig-Fehler: "+e.message); toast("Microsoft-Einstellungen fehlerhaft: "+e.message,8000); stop(); return; }
+  }catch(e){ log("MS Konfig-Fehler: "+e.message); toast(U("tMsCfg")+" "+e.message,8000); stop(); return; }
   const r=new sdk.TranslationRecognizer(cfg, sdk.AudioConfig.fromDefaultMicrophoneInput());
   msRec=r;
   try{ const pl=sdk.PhraseListGrammar.fromRecognizer(r); CHURCH_WORDS.forEach(w=>pl.addPhrase(w)); }catch(e){}
@@ -751,22 +789,22 @@ function msStart(){
     log("MS abgebrochen: "+det);
     if(/401|403|auth|unauthori|forbidden|invalid.*key|subscription/i.test(det) || (/1006/.test(det) && !msEverOk && msRestarts>=2)){
       stop(); setStatus("Microsoft nicht erreichbar","err");
-      toast("Microsoft nicht erreichbar: Schlüssel oder Region falsch – oder kein Internet. Unter ⚙️ „Schlüssel testen“ drücken.",10000);
+      toast(U("tMsFail"),10000);
     } else if(/quota|429|limit/i.test(det)){
       stop(); setStatus("Microsoft-Freikontingent aufgebraucht","err");
-      toast("Das kostenlose Microsoft-Kontingent für diesen Monat ist aufgebraucht. Unter ⚙️ „Microsoft benutzen“ ausschalten, dann läuft die einfache Version.",10000);
+      toast(U("tQuota"),10000);
     } else { msRestart(); }
   };
   r.sessionStopped=()=>{ if(r===msRec){ log("MS Sitzung beendet"); msRestart(); } };
   r.startContinuousRecognitionAsync(
     ()=>{ if(r===msRec){ msEverOk=msEverOk||false; log("MS hört zu ("+msRegion()+")"); setStatus("Gottesdienst läuft · Microsoft","on"); } },
-    (err)=>{ log("MS Startfehler: "+err); if(/permission|notallowed|denied/i.test(String(err))){ stop(); toast("Bitte Mikrofon erlauben (Einstellungen → Safari → Mikrofon).",8000);} else msRestart(); }
+    (err)=>{ log("MS Startfehler: "+err); if(/permission|notallowed|denied/i.test(String(err))){ stop(); toast(U("tMic2"),8000);} else msRestart(); }
   );
 }
 function msRestart(){
   if(!running) return;
   msRestarts++;
-  if(msRestarts>8){ stop(); setStatus("Keine Verbindung zu Microsoft","err"); toast("Keine Verbindung zu Microsoft. Internet prüfen und ▶ erneut drücken.",8000); return; }
+  if(msRestarts>8){ stop(); setStatus("Keine Verbindung zu Microsoft","err"); toast(U("tNoConn"),8000); return; }
   setStatus("Verbindung wird erneuert…","on");
   msStop(); setTimeout(()=>{ if(running) msStart(); }, 400*msRestarts);
 }
@@ -832,7 +870,7 @@ $("closeSettings").onclick=()=>$("settings").classList.remove("open");
 $("voice").onchange=e=>{ S.voice=e.target.value; save(); };
 $("rate").value=S.rate; $("rateVal").textContent=(+S.rate).toFixed(2);
 $("rate").oninput=e=>{ S.rate=+e.target.value; $("rateVal").textContent=S.rate.toFixed(2); save(); };
-function showSpeed(){ $("pauseVal").textContent=(S.pauseMs/1000).toFixed(2).replace(".",",")+" s"; $("chunkVal").textContent=(S.maxPhraseMs/1000).toFixed(1).replace(".",",")+" s"; }
+function showSpeed(){ let u=" s"; try{ u=" "+U("sec"); }catch(e){} $("pauseVal").textContent=(S.pauseMs/1000).toFixed(2).replace(".",",")+u; $("chunkVal").textContent=(S.maxPhraseMs/1000).toFixed(1).replace(".",",")+u; }
 $("pauseMs").value=S.pauseMs; $("chunk").value=S.maxPhraseMs; showSpeed();
 $("pauseMs").oninput=e=>{ S.pauseMs=+e.target.value; showSpeed(); save(); };
 $("chunk").oninput=e=>{ S.maxPhraseMs=+e.target.value; showSpeed(); save(); };
@@ -849,10 +887,10 @@ $("clearFeed").onclick=()=>{ feed.innerHTML=emptyHTML(); $("settings").classList
 function azShow(){
   try{updateHome()}catch(e){}
   const ok=msKey().length>=20;
-  $("azState").innerHTML = !window.SpeechSDK ? "⚠️ Microsoft-Baustein konnte nicht geladen werden (Internet?)."
-    : ok ? (S.useMs ? "✅ Microsoft-Modus ist aktiv." : "Schlüssel gespeichert, aber „Microsoft benutzen“ ist aus.")
-    : "Noch kein Schlüssel – die App läuft in der einfachen Safari-Version.";
-  $("msSilVal").textContent=(S.msSilence/1000).toFixed(2).replace(".",",")+" s";
+  $("azState").innerHTML = !window.SpeechSDK ? U("sdkFail")
+    : ok ? (S.useMs ? U("msActive") : U("msOffSaved"))
+    : U("noKey");
+  $("msSilVal").textContent=(S.msSilence/1000).toFixed(2).replace(".",",")+" "+U("sec");
 }
 $("azKey").value=S.azKey||""; $("azRegion").value=msRegion(); $("useMs").checked=S.useMs; $("msVoiceOn").checked=S.msVoiceOn; $("msVoice").value=S.msVoice; $("msSilence").value=S.msSilence;
 $("azKey").oninput=e=>{ S.azKey=e.target.value.trim(); msSynth=null; save(); azShow(); };
@@ -862,75 +900,39 @@ $("msVoiceOn").onchange=e=>{ S.msVoiceOn=e.target.checked; save(); };
 $("msVoice").onchange=e=>{ S.msVoice=e.target.value; save(); };
 $("msSilence").oninput=e=>{ S.msSilence=+e.target.value; save(); azShow(); };
 $("azTest").onclick=()=>{
-  if(!msReady()){ $("azState").textContent="Bitte zuerst den Schlüssel eintragen."; return; }
-  unlockAudio(); msSynth=null; $("azState").textContent="Teste …";
+  if(!msReady()){ $("azState").textContent=U("keyFirst"); return; }
+  unlockAudio(); msSynth=null; $("azState").textContent=U("testing");
   const sdk=window.SpeechSDK, c=sdk.SpeechConfig.fromSubscription(msKey(), msRegion());
   c.speechSynthesisOutputFormat=sdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3;
   const t=new sdk.SpeechSynthesizer(c,null);
   t.speakSsmlAsync('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+L().bcp+'"><voice name="'+msVoiceName()+'">'+escXml(L().test)+'</voice></speak>',
     r=>{ t.close();
-      if(r.audioData && r.audioData.byteLength){ $("azState").innerHTML="✅ Schlüssel funktioniert! Du hörst gleich die Stimme."; playBuf(r.audioData); }
-      else { $("azState").innerHTML="❌ Microsoft lehnt ab: "+escXml(r.errorDetails||"unbekannt")+"<br>Schlüssel und Region prüfen."; log("Test: "+(r.errorDetails||"")); } },
-    err=>{ t.close(); $("azState").textContent="❌ Fehler: "+err; });
+      if(r.audioData && r.audioData.byteLength){ $("azState").innerHTML=U("keyOk"); playBuf(r.audioData); }
+      else { $("azState").innerHTML=U("keyBad")+" "+escXml(r.errorDetails||U("unknown"))+"<br>"+U("checkKey"); log("Test: "+(r.errorDetails||"")); } },
+    err=>{ t.close(); $("azState").textContent="❌ "+U("error")+": "+err; });
 };
 $("azLink").onclick=async()=>{
-  if(!msKey()){ $("azState").textContent="Erst den Schlüssel eintragen."; return; }
+  if(!msKey()){ $("azState").textContent=U("keyFirst"); return; }
   const url=location.origin+location.pathname+"#az="+encodeURIComponent(msKey())+"&r="+msRegion();
-  try{ await navigator.clipboard.writeText(url); $("azState").innerHTML="📋 Link kopiert. Schick ihn Opa per WhatsApp – beim Öffnen ist alles eingerichtet. <b>Nicht öffentlich teilen</b> (enthält deinen Schlüssel)."; }
-  catch(e){ prompt("Diesen Link auf Opas Handy öffnen:",url); }
+  try{ await navigator.clipboard.writeText(url); $("azState").innerHTML=U("linkOk"); }
+  catch(e){ prompt(U("linkPrompt"),url); }
 };
 azShow();
 
 
 
 /* ================= App-Sprache (Oberfläche) ================= */
-const UI={
- de:{appName:"Kirchen Übersetzer",tagline:"Live-Übersetzung im Gottesdienst",cta:"Gottesdienst jetzt übersetzen",banner:"● Übersetzung läuft – hier tippen zum Zurückkehren",
-  tListen:"Zuhören",tListenS:"Live-Ansicht öffnen",tBible:"Bibel",tBibleS:"Vers übersetzen",tLang:"Sprache",tSet:"Einstellungen",tSetS:"Stimme & Microsoft",
-  liveTitle:"Live-Übersetzung",german:"Deutsch",speaker:"(Redner)",translation:"(Übersetzung)",textBtn:"Text",audioOn:"Audio an",audioOff:"Audio aus",
-  bibleTitle:"Bibel übersetzen",bibleH:"Bibelstelle oder Text eingeben",bibleHint:"z. B. „Johannes 3, 16“ oder ein deutscher Bibelvers. Die App zeigt die Übersetzung und liest sie vor.",bibleGo:"Übersetzen & vorlesen",
-  langTitle:"Sprache",appLangH:"Sprache der App",targetH:"Übersetzen in",targetHint:"Der Redner spricht Deutsch. In welche Sprache soll übersetzt werden?",
-  msOn:"● Microsoft verbunden",msOff:"Einfacher Modus",ready:"Bereit",running:"Gottesdienst läuft",paused:"Pausiert",connecting:"Verbinde mit Microsoft …",
-  reconnect:"Verbindung wird erneuert …",noNet:"Kein Internet",noMic:"Mikrofon nicht erlaubt",tapPlay:"Bitte einmal auf ▶ tippen",msFail:"Microsoft nicht erreichbar",
-  quota:"Microsoft-Kontingent aufgebraucht",textSize:"Textgröße",nowTarget:"Übersetzung jetzt:",translating:"Übersetze …",scripture:"Bibelstelle",error:"Fehler",
-  names:{ru:"Russisch",uk:"Ukrainisch",en:"Englisch",pl:"Polnisch",ro:"Rumänisch",tr:"Türkisch",ar:"Arabisch"}},
- ru:{appName:"Переводчик в церкви",tagline:"Перевод богослужения в реальном времени",cta:"Начать перевод богослужения",banner:"● Перевод идёт – нажмите, чтобы вернуться",
-  tListen:"Слушать",tListenS:"Открыть перевод",tBible:"Библия",tBibleS:"Перевести стих",tLang:"Язык",tSet:"Настройки",tSetS:"Голос и Microsoft",
-  liveTitle:"Перевод",german:"Немецкий",speaker:"(проповедник)",translation:"(перевод)",textBtn:"Текст",audioOn:"Звук вкл.",audioOff:"Звук выкл.",
-  bibleTitle:"Перевести Библию",bibleH:"Место Писания или текст",bibleHint:"Например «Johannes 3, 16» или немецкий стих. Приложение покажет перевод и прочитает его.",bibleGo:"Перевести и прочитать",
-  langTitle:"Язык",appLangH:"Язык приложения",targetH:"Переводить на",targetHint:"Проповедник говорит по-немецки. На какой язык переводить?",
-  msOn:"● Microsoft подключён",msOff:"Простой режим",ready:"Готово",running:"Богослужение идёт",paused:"Пауза",connecting:"Подключение …",
-  reconnect:"Переподключение …",noNet:"Нет интернета",noMic:"Микрофон не разрешён",tapPlay:"Нажмите ▶ ещё раз",msFail:"Microsoft недоступен",
-  quota:"Бесплатный лимит Microsoft исчерпан",textSize:"Размер текста",nowTarget:"Теперь перевод на:",translating:"Перевожу …",scripture:"Место Писания",error:"Ошибка",
-  names:{ru:"Русский",uk:"Украинский",en:"Английский",pl:"Польский",ro:"Румынский",tr:"Турецкий",ar:"Арабский"}},
- uk:{appName:"Перекладач у церкві",tagline:"Переклад богослужіння в реальному часі",cta:"Почати переклад богослужіння",banner:"● Переклад триває – натисніть, щоб повернутися",
-  tListen:"Слухати",tListenS:"Відкрити переклад",tBible:"Біблія",tBibleS:"Перекласти вірш",tLang:"Мова",tSet:"Налаштування",tSetS:"Голос і Microsoft",
-  liveTitle:"Переклад",german:"Німецька",speaker:"(проповідник)",translation:"(переклад)",textBtn:"Текст",audioOn:"Звук увімк.",audioOff:"Звук вимк.",
-  bibleTitle:"Перекласти Біблію",bibleH:"Місце Писання або текст",bibleHint:"Наприклад «Johannes 3, 16» або німецький вірш.",bibleGo:"Перекласти і прочитати",
-  langTitle:"Мова",appLangH:"Мова застосунку",targetH:"Перекладати на",targetHint:"Проповідник говорить німецькою. На яку мову перекладати?",
-  msOn:"● Microsoft підключено",msOff:"Простий режим",ready:"Готово",running:"Богослужіння триває",paused:"Пауза",connecting:"Підключення …",
-  reconnect:"Перепідключення …",noNet:"Немає інтернету",noMic:"Мікрофон не дозволено",tapPlay:"Натисніть ▶ ще раз",msFail:"Microsoft недоступний",
-  quota:"Безкоштовний ліміт Microsoft вичерпано",textSize:"Розмір тексту",nowTarget:"Тепер переклад на:",translating:"Перекладаю …",scripture:"Місце Писання",error:"Помилка",
-  names:{ru:"Російська",uk:"Українська",en:"Англійська",pl:"Польська",ro:"Румунська",tr:"Турецька",ar:"Арабська"}},
- en:{appName:"Church Translator",tagline:"Live translation of the church service",cta:"Translate the service now",banner:"● Translation running – tap to go back",
-  tListen:"Listen",tListenS:"Open live view",tBible:"Bible",tBibleS:"Translate a verse",tLang:"Language",tSet:"Settings",tSetS:"Voice & Microsoft",
-  liveTitle:"Live translation",german:"German",speaker:"(speaker)",translation:"(translation)",textBtn:"Text",audioOn:"Audio on",audioOff:"Audio off",
-  bibleTitle:"Translate the Bible",bibleH:"Bible reference or text",bibleHint:"e.g. “Johannes 3, 16” or a German verse.",bibleGo:"Translate & read aloud",
-  langTitle:"Language",appLangH:"App language",targetH:"Translate into",targetHint:"The speaker speaks German. Which language should it be translated into?",
-  msOn:"● Microsoft connected",msOff:"Basic mode",ready:"Ready",running:"Service is running",paused:"Paused",connecting:"Connecting …",
-  reconnect:"Reconnecting …",noNet:"No internet",noMic:"Microphone not allowed",tapPlay:"Please tap ▶ again",msFail:"Microsoft not reachable",
-  quota:"Microsoft free quota used up",textSize:"Text size",nowTarget:"Now translating into:",translating:"Translating …",scripture:"Scripture",error:"Error",
-  names:{ru:"Russian",uk:"Ukrainian",en:"English",pl:"Polish",ro:"Romanian",tr:"Turkish",ar:"Arabic"}}
-};
-const UI_NAMES={ru:["🇷🇺","Русский"],uk:["🇺🇦","Українська"],de:["🇩🇪","Deutsch"],en:["🇬🇧","English"]};
-function U(k){ const l=UI[S.uiLang]||UI.de; return (k in l)?l[k]:UI.de[k]; }
-function LN(code){ return (UI[S.uiLang]||UI.de).names[code]||LANGS[code].name; }
 // deutsche Statusmeldungen → aktuelle App-Sprache
 const STATUS_MAP={"Gottesdienst läuft":"running","Gottesdienst läuft · Microsoft":"running","Pausiert":"paused","Bereit":"ready","Verbinde mit Microsoft …":"connecting",
  "Verbindung wird erneuert…":"reconnect","Kein Internet für die Übersetzung":"noNet","Kein Internet (Spracherkennung)":"noNet","Mikrofon nicht erlaubt":"noMic",
- "Bitte einmal auf ▶ tippen":"tapPlay","Microsoft nicht erreichbar":"msFail","Keine Verbindung zu Microsoft":"msFail","Microsoft-Freikontingent aufgebraucht":"quota"};
+ "Bitte einmal auf ▶ tippen":"tapPlay","Microsoft nicht erreichbar":"msFail","Keine Verbindung zu Microsoft":"msFail","Microsoft-Freikontingent aufgebraucht":"quota","Bitte in Safari (iPhone) oder Chrome (Android) öffnen":"tBrowser"};
 function applyUI(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=U(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>{ el.innerHTML=U(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder=U(el.dataset.i18nPh); });
+  document.documentElement.lang=S.uiLang||"de";
+  if($("empty")) feed.innerHTML=emptyHTML();
+  try{ loadVoices(); azShow(); showSpeed(); }catch(e){}
   document.title=U("appName");
   try{ updateAudioBtn(); updateHome(); }catch(e){}
   $("tName").textContent=LN(T());
