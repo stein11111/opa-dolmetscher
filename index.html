@@ -49,6 +49,8 @@
   .tile svg{width:26px;height:26px;color:#fff;padding:10px;border-radius:14px;background:linear-gradient(180deg,#2b7cf0,#1450b8);box-sizing:content-box;box-shadow:0 4px 10px rgba(20,80,184,.35)}
   .tile b{display:block;font-size:19px;margin-top:14px;font-weight:700;letter-spacing:-.2px}
   .tile span{display:block;font-size:14px;margin-top:2px;color:#4a5b7d}
+  .globe{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:22px;cursor:pointer;z-index:4}
+  .brand{padding-right:70px !important}
   .homefoot{display:flex;align-items:center;justify-content:space-between;margin-top:18px;color:var(--dim);font-size:13px}
   .chip{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:600;font-size:13px}
   .chip.ok{color:#a8f0c9;border-color:rgba(53,208,127,.45);background:rgba(53,208,127,.1)}
@@ -149,6 +151,16 @@
   .langlist button.sel{border-color:#4b97ff;background:#1b3a75}
   .result{margin-top:12px;background:#0a1530;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:20px;line-height:1.35;display:none}
   .result small{display:block;color:var(--gold);font-size:13px;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+  .welcome{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:24px;
+    background:linear-gradient(180deg,rgba(8,18,40,.86),rgba(8,18,40,.96)),url(img/hero-cross.jpg) center/cover}
+  .welcome.open{display:flex}
+  .wbox{width:100%;max-width:420px;text-align:center}
+  .wbox h2{font-size:30px;margin:0 0 22px;letter-spacing:-.4px;line-height:1.2}
+  .wbox h2 small{display:block;font-size:15px;color:var(--dim);font-weight:500;margin-top:6px}
+  .wbox button{width:100%;display:flex;align-items:center;gap:16px;padding:16px 18px;margin-bottom:12px;border-radius:18px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:24px;font-weight:650;cursor:pointer;text-align:left}
+  .wbox button:active{background:rgba(61,139,255,.35)}
+  .wbox .flag{width:40px;height:40px;font-size:28px}
   #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#1c2f57;color:#fff;border:1px solid var(--line);
     padding:12px 18px;border-radius:14px;font-size:15px;max-width:90%;display:none;z-index:20;text-align:center}
 </style>
@@ -161,34 +173,34 @@
     <img src="img/hero-cross.jpg" alt="" class="heroimg"><div class="heroshade"></div>
     <div class="brand">
       <div class="logo"><svg viewBox="0 0 64 64" fill="none"><rect x="28.5" y="6" width="7" height="52" rx="2" fill="#fff"/><rect x="15" y="19" width="34" height="7" rx="2" fill="#fff"/><path d="M8 44c6-6 14-8 22-6" stroke="#9cc4ff" stroke-width="3.5" stroke-linecap="round"/><path d="M8 51c8-5 18-6 26-3" stroke="#9cc4ff" stroke-width="3.5" stroke-linecap="round" opacity=".6"/></svg></div>
-      <div><h1>Kirchen Übersetzer</h1><div class="tagline">Live-Übersetzung im Gottesdienst</div></div>
+      <button class="globe" id="globeBtn" aria-label="Sprache">🌐</button><div><h1 data-i18n="appName">Kirchen Übersetzer</h1><div class="tagline" data-i18n="tagline">Live-Übersetzung im Gottesdienst</div></div>
     </div>
   </div>
   <div class="homebody">
     <button class="cta" id="ctaStart">
       <svg class="ic" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="32" cy="32" r="6" fill="#fff" stroke="none"/><path d="M20 20a17 17 0 0 0 0 24M44 20a17 17 0 0 1 0 24M12 12a28 28 0 0 0 0 40M52 12a28 28 0 0 1 0 40"/></svg>
-      <div class="ctatxt"><b>Gottesdienst jetzt übersetzen</b><small id="ctaSub">Deutsch → Russisch</small></div><span class="chev">›</span>
+      <div class="ctatxt"><b data-i18n="cta">Gottesdienst jetzt übersetzen</b><small id="ctaSub">Deutsch → Russisch</small></div><span class="chev">›</span>
     </button>
-    <div class="running-banner" id="runBanner">● Übersetzung läuft – hier tippen zum Zurückkehren</div>
+    <div class="running-banner" id="runBanner" data-i18n="banner">● Übersetzung läuft – hier tippen zum Zurückkehren</div>
     <div class="tiles">
       <button class="tile" id="tileListen">
         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M12 40V32a20 20 0 0 1 40 0v8"/><rect x="8" y="38" width="12" height="18" rx="5" fill="currentColor"/><rect x="44" y="38" width="12" height="18" rx="5" fill="currentColor"/></svg>
-        <b>Zuhören</b><span>Live-Ansicht öffnen</span>
+        <b data-i18n="tListen">Zuhören</b><span data-i18n="tListenS">Live-Ansicht öffnen</span>
       </button>
       <button class="tile" id="tileBible">
         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"><path d="M32 16C26 12 16 11 8 12v36c8-1 18 0 24 4 6-4 16-5 24-4V12c-8-1-18 0-24 4z"/><path d="M32 16v36"/></svg>
-        <b>Bibel</b><span>Vers übersetzen</span>
+        <b data-i18n="tBible">Bibel</b><span data-i18n="tBibleS">Vers übersetzen</span>
       </button>
       <button class="tile" id="tileLang">
         <svg viewBox="0 0 64 64" fill="currentColor"><circle cx="24" cy="20" r="9"/><circle cx="44" cy="22" r="7.5"/><path d="M6 50c0-10 8-17 18-17s18 7 18 17v4H6z"/><path d="M40 34c9 0 18 5 18 15v5H46v-4c0-6-2-11-6-16z"/></svg>
-        <b>Sprache</b><span id="tileLangSub">Russisch</span>
+        <b data-i18n="tLang">Sprache</b><span id="tileLangSub">Russisch</span>
       </button>
       <button class="tile" id="openSettings">
         <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5"><circle cx="32" cy="32" r="9"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7"/><circle cx="32" cy="32" r="19"/></svg>
-        <b>Einstellungen</b><span>Stimme &amp; Microsoft</span>
+        <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.2</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.3</span></div>
   </div>
 </section>
 
@@ -196,7 +208,7 @@
 <section class="screen hidden" id="liveScreen">
   <div class="topbar">
     <button class="back" id="backBtn" aria-label="Zurück">‹</button>
-    <div class="titlebox"><h2>Live-Übersetzung</h2><div id="status"><div id="dot"></div><span id="statusText">Bereit</span></div></div>
+    <div class="titlebox"><h2 data-i18n="liveTitle">Live-Übersetzung</h2><div id="status"><div id="dot"></div><span id="statusText">Bereit</span></div></div>
   </div>
   <div class="stage">
     <img src="img/church.jpg" alt="" class="stageimg"><div class="stageshade"></div>
@@ -204,9 +216,9 @@
     <div class="meter" id="meter"><span></span><span></span><span></span><span></span><span></span></div>
   </div>
   <div class="langs">
-    <div class="lang"><div class="flag">🇩🇪</div><div><b>Deutsch</b><small>(Redner)</small></div></div>
+    <div class="lang"><div class="flag">🇩🇪</div><div><b data-i18n="german">Deutsch</b><small data-i18n="speaker">(Redner)</small></div></div>
     <div class="arrow">→</div>
-    <button class="lang" id="langBtn"><div class="flag" id="tFlag">🇷🇺</div><div style="min-width:0"><b id="tName">Russisch</b><small>(Übersetzung)</small></div><span class="dd">⌄</span></button>
+    <button class="lang" id="langBtn"><div class="flag" id="tFlag">🇷🇺</div><div style="min-width:0"><b id="tName">Russisch</b><small data-i18n="translation">(Übersetzung)</small></div><span class="dd">⌄</span></button>
   </div>
   <div id="feed">
     <div class="empty" id="empty"><b>Нажмите ▶</b>Перевод появится здесь<br>и будет прочитан вслух.</div>
@@ -215,7 +227,7 @@
   <div class="controls">
     <button class="ctl" id="textBtn" aria-label="Textgröße">
       <svg viewBox="0 0 48 48" fill="currentColor"><path d="M4 38L14 10h5l10 28h-5l-2.6-7.5H11.6L9 38zm9-12h7l-3.5-10.5zM30 38l6.5-18h4L47 38h-4l-1.6-4.6h-5.8L34 38zm6.5-8h3.8l-1.9-5.6z"/><rect x="30" y="12" width="14" height="3" rx="1.5"/></svg>
-      Text
+      <span data-i18n="textBtn">Text</span>
     </button>
     <button id="big" aria-label="Start/Stopp"></button>
     <button class="ctl on" id="audioBtn" aria-label="Audio">
@@ -228,12 +240,12 @@
 <!-- ================= BIBEL / TEXT ÜBERSETZEN ================= -->
 <div class="sheet" id="bibleSheet">
   <div class="panel">
-    <h2><span>Bibel übersetzen</span><button class="iconbtn" data-close="bibleSheet">✕</button></h2>
+    <h2><span data-i18n="bibleTitle">Bibel übersetzen</span><button class="iconbtn" data-close="bibleSheet">✕</button></h2>
     <div class="grp">
-      <h3>Bibelstelle oder Text eingeben</h3>
-      <p class="hint">z. B. „Johannes 3, 16“ oder ein deutscher Bibelvers / Liedtext. Die App zeigt die Übersetzung und liest sie vor.</p>
+      <h3 data-i18n="bibleH">Bibelstelle oder Text eingeben</h3>
+      <p class="hint" data-i18n="bibleHint">z. B. „Johannes 3, 16“ oder ein deutscher Bibelvers / Liedtext. Die App zeigt die Übersetzung und liest sie vor.</p>
       <textarea id="bibleText" rows="4" placeholder="Denn also hat Gott die Welt geliebt …"></textarea>
-      <button class="btn blue" id="bibleGo">Übersetzen &amp; vorlesen</button>
+      <button class="btn blue" id="bibleGo" data-i18n="bibleGo">Übersetzen &amp; vorlesen</button>
       <div class="result" id="bibleRef"></div>
       <div class="result" id="bibleOut"></div>
     </div>
@@ -243,9 +255,10 @@
 <!-- ================= SPRACHE WÄHLEN ================= -->
 <div class="sheet" id="langSheet">
   <div class="panel">
-    <h2><span>Sprache wählen</span><button class="iconbtn" data-close="langSheet">✕</button></h2>
-    <p class="hint">Der Redner spricht Deutsch. In welche Sprache soll übersetzt werden?</p>
-    <div class="langlist" id="langList"></div>
+    <h2><span data-i18n="langTitle">Sprache wählen</span><button class="iconbtn" data-close="langSheet">✕</button></h2>
+    <div class="grp"><h3 data-i18n="appLangH">Sprache der App</h3><div class="langlist" id="uiList"></div></div>
+    <div class="grp"><h3 data-i18n="targetH">Übersetzen in</h3><p class="hint" data-i18n="targetHint">Der Redner spricht Deutsch. In welche Sprache soll übersetzt werden?</p>
+    <div class="langlist" id="langList"></div></div>
   </div>
 </div>
 
@@ -331,7 +344,19 @@
       <p class="hint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und an Claude schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center">Kirchen Übersetzer · v4.2<br>Fotos: Cdoncel und Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center">Kirchen Übersetzer · v4.3<br>Fotos: Cdoncel und Mitchell Leach (Unsplash)</p>
+  </div>
+</div>
+
+<!-- ================= APP-SPRACHE BEIM ERSTEN START ================= -->
+<div id="welcome" class="welcome">
+  <div class="wbox">
+    <div class="logo" style="margin:0 auto 18px"><svg viewBox="0 0 64 64" fill="none"><rect x="28.5" y="6" width="7" height="52" rx="2" fill="#fff"/><rect x="15" y="19" width="34" height="7" rx="2" fill="#fff"/><path d="M8 44c6-6 14-8 22-6" stroke="#9cc4ff" stroke-width="3.5" stroke-linecap="round"/><path d="M8 51c8-5 18-6 26-3" stroke="#9cc4ff" stroke-width="3.5" stroke-linecap="round" opacity=".6"/></svg></div>
+    <h2>Выберите язык<br><small>Sprache wählen · Choose language</small></h2>
+    <button data-ui="ru"><span class="flag">🇷🇺</span>Русский</button>
+    <button data-ui="uk"><span class="flag">🇺🇦</span>Українська</button>
+    <button data-ui="de"><span class="flag">🇩🇪</span>Deutsch</button>
+    <button data-ui="en"><span class="flag">🇬🇧</span>English</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -367,7 +392,7 @@ document.documentElement.style.setProperty("--size", S.size+"px");
 /* ================= Anzeige ================= */
 const feed=$("feed"), live=$("live");
 function toast(msg,ms=3500){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
-function setStatus(txt,state){ $("statusText").textContent=txt; $("dot").className=state||""; }
+function setStatus(txt,state){ const k=STATUS_MAP[txt]; const el=$("statusText"); el.dataset.key=k||""; el.textContent=k?U(k):txt; $("dot").className=state||""; }
 const SPK='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19h8l11-9v28l-11-9H8z" fill="currentColor"/><path d="M33 17a10 10 0 0 1 0 14M38 12a17 17 0 0 1 0 24"/></svg>';
 function emptyHTML(){ const e=L().empty; return '<div class="empty" id="empty"><b>'+e[0]+'</b>'+e[1]+'</div>'; }
 function addLine(ru,de,special){
@@ -800,7 +825,7 @@ function fallbackSpeak(text){
 /* ================= Bedienung ================= */
 function setSize(n){ S.size=Math.max(18,Math.min(56,n)); document.documentElement.style.setProperty("--size",S.size+"px"); save(); }
 const SIZES=[24,30,38,46];
-$("textBtn").onclick=()=>{ const i=SIZES.findIndex(x=>x>=S.size); setSize(SIZES[(i+1)%SIZES.length]||SIZES[0]); toast("Textgröße "+(SIZES.indexOf(S.size)+1)+" von 4",1200); };
+$("textBtn").onclick=()=>{ const i=SIZES.findIndex(x=>x>=S.size); setSize(SIZES[(i+1)%SIZES.length]||SIZES[0]); toast(U("textSize")+" "+(SIZES.indexOf(S.size)+1)+"/4",1200); };
 $("openSettings").onclick=()=>{ loadVoices(); $("settings").classList.add("open"); };
 $("closeSettings").onclick=()=>$("settings").classList.remove("open");
 $("voice").onchange=e=>{ S.voice=e.target.value; save(); };
@@ -856,6 +881,75 @@ $("azLink").onclick=async()=>{
 azShow();
 
 
+
+/* ================= App-Sprache (Oberfläche) ================= */
+const UI={
+ de:{appName:"Kirchen Übersetzer",tagline:"Live-Übersetzung im Gottesdienst",cta:"Gottesdienst jetzt übersetzen",banner:"● Übersetzung läuft – hier tippen zum Zurückkehren",
+  tListen:"Zuhören",tListenS:"Live-Ansicht öffnen",tBible:"Bibel",tBibleS:"Vers übersetzen",tLang:"Sprache",tSet:"Einstellungen",tSetS:"Stimme & Microsoft",
+  liveTitle:"Live-Übersetzung",german:"Deutsch",speaker:"(Redner)",translation:"(Übersetzung)",textBtn:"Text",audioOn:"Audio an",audioOff:"Audio aus",
+  bibleTitle:"Bibel übersetzen",bibleH:"Bibelstelle oder Text eingeben",bibleHint:"z. B. „Johannes 3, 16“ oder ein deutscher Bibelvers. Die App zeigt die Übersetzung und liest sie vor.",bibleGo:"Übersetzen & vorlesen",
+  langTitle:"Sprache",appLangH:"Sprache der App",targetH:"Übersetzen in",targetHint:"Der Redner spricht Deutsch. In welche Sprache soll übersetzt werden?",
+  msOn:"● Microsoft verbunden",msOff:"Einfacher Modus",ready:"Bereit",running:"Gottesdienst läuft",paused:"Pausiert",connecting:"Verbinde mit Microsoft …",
+  reconnect:"Verbindung wird erneuert …",noNet:"Kein Internet",noMic:"Mikrofon nicht erlaubt",tapPlay:"Bitte einmal auf ▶ tippen",msFail:"Microsoft nicht erreichbar",
+  quota:"Microsoft-Kontingent aufgebraucht",textSize:"Textgröße",nowTarget:"Übersetzung jetzt:",translating:"Übersetze …",scripture:"Bibelstelle",error:"Fehler",
+  names:{ru:"Russisch",uk:"Ukrainisch",en:"Englisch",pl:"Polnisch",ro:"Rumänisch",tr:"Türkisch",ar:"Arabisch"}},
+ ru:{appName:"Переводчик в церкви",tagline:"Перевод богослужения в реальном времени",cta:"Начать перевод богослужения",banner:"● Перевод идёт – нажмите, чтобы вернуться",
+  tListen:"Слушать",tListenS:"Открыть перевод",tBible:"Библия",tBibleS:"Перевести стих",tLang:"Язык",tSet:"Настройки",tSetS:"Голос и Microsoft",
+  liveTitle:"Перевод",german:"Немецкий",speaker:"(проповедник)",translation:"(перевод)",textBtn:"Текст",audioOn:"Звук вкл.",audioOff:"Звук выкл.",
+  bibleTitle:"Перевести Библию",bibleH:"Место Писания или текст",bibleHint:"Например «Johannes 3, 16» или немецкий стих. Приложение покажет перевод и прочитает его.",bibleGo:"Перевести и прочитать",
+  langTitle:"Язык",appLangH:"Язык приложения",targetH:"Переводить на",targetHint:"Проповедник говорит по-немецки. На какой язык переводить?",
+  msOn:"● Microsoft подключён",msOff:"Простой режим",ready:"Готово",running:"Богослужение идёт",paused:"Пауза",connecting:"Подключение …",
+  reconnect:"Переподключение …",noNet:"Нет интернета",noMic:"Микрофон не разрешён",tapPlay:"Нажмите ▶ ещё раз",msFail:"Microsoft недоступен",
+  quota:"Бесплатный лимит Microsoft исчерпан",textSize:"Размер текста",nowTarget:"Теперь перевод на:",translating:"Перевожу …",scripture:"Место Писания",error:"Ошибка",
+  names:{ru:"Русский",uk:"Украинский",en:"Английский",pl:"Польский",ro:"Румынский",tr:"Турецкий",ar:"Арабский"}},
+ uk:{appName:"Перекладач у церкві",tagline:"Переклад богослужіння в реальному часі",cta:"Почати переклад богослужіння",banner:"● Переклад триває – натисніть, щоб повернутися",
+  tListen:"Слухати",tListenS:"Відкрити переклад",tBible:"Біблія",tBibleS:"Перекласти вірш",tLang:"Мова",tSet:"Налаштування",tSetS:"Голос і Microsoft",
+  liveTitle:"Переклад",german:"Німецька",speaker:"(проповідник)",translation:"(переклад)",textBtn:"Текст",audioOn:"Звук увімк.",audioOff:"Звук вимк.",
+  bibleTitle:"Перекласти Біблію",bibleH:"Місце Писання або текст",bibleHint:"Наприклад «Johannes 3, 16» або німецький вірш.",bibleGo:"Перекласти і прочитати",
+  langTitle:"Мова",appLangH:"Мова застосунку",targetH:"Перекладати на",targetHint:"Проповідник говорить німецькою. На яку мову перекладати?",
+  msOn:"● Microsoft підключено",msOff:"Простий режим",ready:"Готово",running:"Богослужіння триває",paused:"Пауза",connecting:"Підключення …",
+  reconnect:"Перепідключення …",noNet:"Немає інтернету",noMic:"Мікрофон не дозволено",tapPlay:"Натисніть ▶ ще раз",msFail:"Microsoft недоступний",
+  quota:"Безкоштовний ліміт Microsoft вичерпано",textSize:"Розмір тексту",nowTarget:"Тепер переклад на:",translating:"Перекладаю …",scripture:"Місце Писання",error:"Помилка",
+  names:{ru:"Російська",uk:"Українська",en:"Англійська",pl:"Польська",ro:"Румунська",tr:"Турецька",ar:"Арабська"}},
+ en:{appName:"Church Translator",tagline:"Live translation of the church service",cta:"Translate the service now",banner:"● Translation running – tap to go back",
+  tListen:"Listen",tListenS:"Open live view",tBible:"Bible",tBibleS:"Translate a verse",tLang:"Language",tSet:"Settings",tSetS:"Voice & Microsoft",
+  liveTitle:"Live translation",german:"German",speaker:"(speaker)",translation:"(translation)",textBtn:"Text",audioOn:"Audio on",audioOff:"Audio off",
+  bibleTitle:"Translate the Bible",bibleH:"Bible reference or text",bibleHint:"e.g. “Johannes 3, 16” or a German verse.",bibleGo:"Translate & read aloud",
+  langTitle:"Language",appLangH:"App language",targetH:"Translate into",targetHint:"The speaker speaks German. Which language should it be translated into?",
+  msOn:"● Microsoft connected",msOff:"Basic mode",ready:"Ready",running:"Service is running",paused:"Paused",connecting:"Connecting …",
+  reconnect:"Reconnecting …",noNet:"No internet",noMic:"Microphone not allowed",tapPlay:"Please tap ▶ again",msFail:"Microsoft not reachable",
+  quota:"Microsoft free quota used up",textSize:"Text size",nowTarget:"Now translating into:",translating:"Translating …",scripture:"Scripture",error:"Error",
+  names:{ru:"Russian",uk:"Ukrainian",en:"English",pl:"Polish",ro:"Romanian",tr:"Turkish",ar:"Arabic"}}
+};
+const UI_NAMES={ru:["🇷🇺","Русский"],uk:["🇺🇦","Українська"],de:["🇩🇪","Deutsch"],en:["🇬🇧","English"]};
+function U(k){ const l=UI[S.uiLang]||UI.de; return (k in l)?l[k]:UI.de[k]; }
+function LN(code){ return (UI[S.uiLang]||UI.de).names[code]||LANGS[code].name; }
+// deutsche Statusmeldungen → aktuelle App-Sprache
+const STATUS_MAP={"Gottesdienst läuft":"running","Gottesdienst läuft · Microsoft":"running","Pausiert":"paused","Bereit":"ready","Verbinde mit Microsoft …":"connecting",
+ "Verbindung wird erneuert…":"reconnect","Kein Internet für die Übersetzung":"noNet","Kein Internet (Spracherkennung)":"noNet","Mikrofon nicht erlaubt":"noMic",
+ "Bitte einmal auf ▶ tippen":"tapPlay","Microsoft nicht erreichbar":"msFail","Keine Verbindung zu Microsoft":"msFail","Microsoft-Freikontingent aufgebraucht":"quota"};
+function applyUI(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=U(el.dataset.i18n); });
+  document.title=U("appName");
+  try{ updateAudioBtn(); updateHome(); }catch(e){}
+  $("tName").textContent=LN(T());
+  const st=$("statusText"); if(st && st.dataset.key) st.textContent=U(st.dataset.key);
+}
+function renderUiList(){
+  const box=$("uiList"); box.innerHTML="";
+  for(const [k,[f,n]] of Object.entries(UI_NAMES)){
+    const b=document.createElement("button"); if(k===S.uiLang) b.className="sel";
+    b.innerHTML='<span class="flag">'+f+'</span><span style="flex:1">'+n+'</span>'+(k===S.uiLang?"✓":"");
+    b.onclick=()=>{ S.uiLang=k; save(); applyUI(); renderUiList(); renderLangs(); };
+    box.appendChild(b);
+  }
+}
+document.querySelectorAll("#welcome [data-ui]").forEach(b=>b.onclick=()=>{
+  S.uiLang=b.dataset.ui; if(S.uiLang==="ru"||S.uiLang==="uk") S.target=S.uiLang; save();
+  loadVoices(); updateLangUI(); applyUI(); $("welcome").classList.remove("open");
+});
+$("globeBtn").onclick=()=>{ renderUiList(); renderLangs(); openSheet("langSheet"); };
+
 /* ================= Navigation & neue Bedienung ================= */
 function show(id){ $("home").classList.toggle("hidden",id!=="home"); $("liveScreen").classList.toggle("hidden",id!=="live"); }
 function openSheet(id){ $(id).classList.add("open"); }
@@ -865,18 +959,18 @@ $("tileListen").onclick=()=>show("live");
 $("runBanner").onclick=()=>show("live");
 $("backBtn").onclick=()=>show("home");
 $("tileBible").onclick=()=>openSheet("bibleSheet");
-$("tileLang").onclick=()=>{ renderLangs(); openSheet("langSheet"); };
-$("langBtn").onclick=()=>{ renderLangs(); openSheet("langSheet"); };
-function updateAudioBtn(){ $("audioBtn").classList.toggle("on",S.speakOn); $("audioBtn").classList.toggle("off",!S.speakOn); $("audioLbl").textContent=S.speakOn?"Audio an":"Audio aus"; $("speakOn").checked=S.speakOn; }
+$("tileLang").onclick=()=>{ renderUiList(); renderLangs(); openSheet("langSheet"); };
+$("langBtn").onclick=()=>{ renderUiList(); renderLangs(); openSheet("langSheet"); };
+function updateAudioBtn(){ $("audioBtn").classList.toggle("on",S.speakOn); $("audioBtn").classList.toggle("off",!S.speakOn); $("audioLbl").textContent=S.speakOn?U("audioOn"):U("audioOff"); $("speakOn").checked=S.speakOn; }
 $("audioBtn").onclick=()=>{ S.speakOn=!S.speakOn; save(); updateAudioBtn(); if(!S.speakOn){ try{synth&&synth.cancel()}catch(e){} try{msAudio&&msAudio.pause()}catch(e){} } };
 function updateHome(){
   const ms=S.useMs && msReady();
-  $("engineChip").textContent= ms ? "● Microsoft verbunden" : "Einfacher Modus"; $("engineChip").classList.toggle("ok",ms);
-  $("ctaSub").textContent="Deutsch → "+L().name; $("tileLangSub").textContent=L().name;
+  $("engineChip").textContent= ms ? U("msOn") : U("msOff"); $("engineChip").classList.toggle("ok",ms);
+  $("ctaSub").textContent=U("german")+" → "+LN(T()); $("tileLangSub").textContent=LN(T());
 }
 function updateLangUI(){
   updateHome();
-  $("tFlag").textContent=L().flag; $("tName").textContent=L().name;
+  $("tFlag").textContent=L().flag; $("tName").textContent=LN(T());
   document.documentElement.lang=T();
   if($("empty")) feed.innerHTML=emptyHTML();
 }
@@ -884,11 +978,11 @@ function renderLangs(){
   const box=$("langList"); box.innerHTML="";
   for(const [k,v] of Object.entries(LANGS)){
     const b=document.createElement("button"); if(k===T()) b.className="sel";
-    b.innerHTML='<span class="flag">'+v.flag+'</span><span style="flex:1">'+v.name+'</span>'+(k===T()?'✓':'');
+    b.innerHTML='<span class="flag">'+v.flag+'</span><span style="flex:1">'+LN(k)+'</span>'+(k===T()?'✓':'');
     b.onclick=()=>{
       const was=running; if(was) stop();
       S.target=k; save(); msSynth=null; loadVoices(); updateLangUI(); $("langSheet").classList.remove("open");
-      toast("Übersetzung jetzt: "+v.name+(k==="ru"?"":" (Vaterunser-/Bibel-Extras nur auf Russisch)"),3000);
+      toast(U("nowTarget")+" "+LN(k),2500);
       if(was) start();
     };
     box.appendChild(b);
@@ -902,14 +996,14 @@ $("bibleGo").onclick=async()=>{
   if(isRu()){
     const before=feed.children.length; const keep=feed.innerHTML;
     lastRef=""; checkBible(t);
-    if(feed.children.length>before || feed.innerHTML!==keep){ const last=feed.lastElementChild; if(last && last.querySelector(".ru")){ refBox.innerHTML="<small>Место Писания</small>"+escXml(last.querySelector(".ru").textContent); refBox.style.display="block"; } }
+    if(feed.children.length>before || feed.innerHTML!==keep){ const last=feed.lastElementChild; if(last && last.querySelector(".ru")){ refBox.innerHTML="<small>"+U("scripture")+"</small>"+escXml(last.querySelector(".ru").textContent); refBox.style.display="block"; } }
   }
-  out.style.display="block"; out.innerHTML="<small>Übersetze …</small>";
+  out.style.display="block"; out.innerHTML="<small>"+U("translating")+"</small>";
   try{
     const r=await translate(t);
-    out.innerHTML="<small>"+L().name+"</small>"+escXml(r);
+    out.innerHTML="<small>"+LN(T())+"</small>"+escXml(r);
     speak(r,true);
-  }catch(e){ out.innerHTML="<small>Fehler</small>Keine Internetverbindung."; }
+  }catch(e){ out.innerHTML="<small>"+U("error")+"</small>"+U("noNet"); }
 };
 /* Pegel-Anzeige: bewegt sich, wenn gerade Sprache erkannt wird */
 let lastHeard=0; const bars=[...document.querySelectorAll("#meter span")];
@@ -917,6 +1011,7 @@ setInterval(()=>{ const act=running && Date.now()-lastHeard<700;
   bars.forEach(b=>b.style.height=(act? 6+Math.random()*20 : 5)+"px"); },120);
 new MutationObserver(()=>{ if(live.textContent) lastHeard=Date.now(); }).observe(live,{childList:true,characterData:true,subtree:true});
 updateAudioBtn(); updateLangUI(); setPlay(); show("home");
+if(!S.uiLang) $("welcome").classList.add("open"); applyUI(); setStatus("Bereit","");
 
 log("Gerät: "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"").slice(0,90));
 if(!SR) setStatus("Bitte in Safari (iPhone) oder Chrome (Android) öffnen","err");
