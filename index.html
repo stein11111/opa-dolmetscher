@@ -108,10 +108,10 @@
     <div class="grp">
       <h3>⚡ Geschwindigkeit</h3>
       <label>Übersetzen, sobald der Sprecher so kurz Luft holt: <b id="pauseVal"></b></label>
-      <input type="range" id="pauseMs" min="250" max="1500" step="50">
+      <input type="range" id="pauseMs" min="400" max="2000" step="100">
       <label>Spätestens übersetzen nach: <b id="chunkVal"></b></label>
       <input type="range" id="chunk" min="4000" max="15000" step="500">
-      <p class="hint">Der russische Text erscheint unten schon <b>während</b> gesprochen wird. Vorgelesen wird jeder Satzteil, sobald der Sprecher kurz Luft holt – so bleiben die Sätze vollständig und die Übersetzung stimmt. Standard: 0,5 s und 9 s.</p>
+      <p class="hint">Der russische Text erscheint unten schon <b>während</b> gesprochen wird. Vorgelesen wird jeder Satzteil, sobald der Sprecher kurz Luft holt – so bleiben die Sätze vollständig und die Übersetzung stimmt. Standard: 1,0 s und 8 s. Wird nur ein Wort übersetzt → Pause höher stellen.</p>
     </div>
 
     <div class="grp">
@@ -140,7 +140,12 @@
         <b>6. Bildschirm bleibt an</b>, solange die App läuft. Handy vorher laden – 1,5 Stunden kosten etwa 20–30 % Akku.
       </p>
     </div>
-    <p class="hint" style="text-align:center">Opa-Dolmetscher · v2.0</p>
+    <div class="grp">
+      <h3>🔧 Fehlersuche</h3>
+      <p class="hint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und an Claude schicken.</p>
+      <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
+    </div>
+    <p class="hint" style="text-align:center">Opa-Dolmetscher · v2.1</p>
   </div>
 </div>
 <div id="toast"></div>
@@ -149,9 +154,9 @@
 "use strict";
 /* ================= Einstellungen ================= */
 const S = Object.assign({
-  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:500, maxPhraseMs:9000, v:4
+  voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:1000, maxPhraseMs:8000, v:5
 }, (()=>{ try{return JSON.parse(localStorage.getItem("opa-settings")||"{}")}catch(e){return {}} })());
-if(!S.v || S.v<4){ S.pauseMs=500; S.maxPhraseMs=9000; S.v=4; }
+if(!S.v || S.v<5){ S.pauseMs=1000; S.maxPhraseMs=8000; S.v=5; }
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
 document.documentElement.style.setProperty("--size", S.size+"px");
@@ -328,76 +333,84 @@ function handleGerman(de){
 }
 function checkLiturgyMatch(de){ return S.liturgyOn && (Date.now()<holdUntil || LITURGY.some(L=>L.re.test(de))); }
 
-/* ================= Spracherkennung (Deutsch) =================
-   Neu in v2: Jede Äußerung ist eine eigene kurze Erkennungs-Runde.
-   Sobald der Sprecher kurz Luft holt, wird der GANZE Satzteil übersetzt und
-   vorgelesen, und sofort startet eine neue Runde. Das umgeht die bekannten
-   iPhone-Safari-Fehler (Text wächst endlos, Erkennung bleibt nach dem ersten
-   Satz hängen) und liefert ganze Sätze statt Wortfetzen → viel bessere Übersetzung. */
+/* ================= Spracherkennung (Deutsch) – v2.1 =================
+   EINE durchgehende Erkennung. Übersetzt wird alles, was seit dem letzten Mal
+   neu dazugekommen ist, sobald der Sprecher kurz Pause macht. Neu gestartet wird
+   nur, wenn das iPhone die Erkennung selbst beendet oder sie lange hängt –
+   und dann nur in einer Sprechpause, damit keine Wörter verloren gehen. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec=null, recId=0, running=false, paused=false, everWorked=false, wakeLock=null;
-let phrase="", phraseDone=false, silenceT=null, maxT=null, watchT=null, failStreak=0;
+let phrase="", phraseDone=false, curWords=[], doneWords=0, silenceT=null, maxT=null, watchT=null, lastResultAt=0, failStreak=0, needTap=false;
+const LOG=[]; function log(m){ const t=new Date().toLocaleTimeString(); LOG.push(t+"  "+m); if(LOG.length>60) LOG.shift(); const d=document.getElementById("dbg"); if(d) d.textContent=LOG.slice().reverse().join("\n"); }
 
 function joinResults(e){
   let t=""; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript+" ";
   t=t.replace(/\s+/g," ").trim();
-  // iOS-Fehler: Text wird manchmal doppelt geliefert („A B C A B C“) → halbieren
-  const w=t.split(" "), h=w.length/2;
+  const w=t.split(" "), h=w.length/2;   // iOS-Doppelungsfehler
   if(w.length>=4 && w.length%2===0 && w.slice(0,h).join(" ").toLowerCase()===w.slice(h).join(" ").toLowerCase()) t=w.slice(0,h).join(" ");
   return t;
 }
 function clearPhraseTimers(){ clearTimeout(silenceT); clearTimeout(maxT); maxT=null; }
-function startSession(){
+function commitNew(){
+  clearPhraseTimers();
+  const fresh=curWords.slice(doneWords).join(" ").trim();
+  doneWords=curWords.length;
+  liveWant=""; liveSeq++; live.textContent="";
+  if(fresh){ log("übersetze: "+fresh); handleGerman(fresh); }
+}
+function startSession(fromTap){
   if(!running || paused) return;
-  const id=++recId; phrase=""; phraseDone=false; clearPhraseTimers();
-  let r; try{ r=new SR(); }catch(e){ return; }
+  const id=++recId; curWords=[]; doneWords=0; clearPhraseTimers(); needTap=false; tapHint(false);
+  let r; try{ r=new SR(); }catch(e){ log("Fehler new SR: "+e.message); return; }
   rec=r; r.lang="de-DE"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
-  r.onstart=()=>{ if(id!==recId) return; everWorked=true; failStreak=0; };
+  r.onstart=()=>{ if(id!==recId) return; everWorked=true; failStreak=0; log("Mikro an"); setStatus("Слушаю… · Hört zu","on"); };
   r.onresult=(e)=>{
-    if(id!==recId || phraseDone) return;
-    failStreak=0;
+    if(id!==recId) return;
+    failStreak=0; lastResultAt=Date.now();
     const t=joinResults(e); if(!t) return;
-    phrase=t; showLive(t);
-    clearTimeout(silenceT); silenceT=setTimeout(()=>endPhrase(id), S.pauseMs);
-    if(!maxT) maxT=setTimeout(()=>endPhrase(id), S.maxPhraseMs);
-    // Satzende mit Punkt und schon etwas länger → nicht erst auf die Pause warten
-    if(/[.!?]$/.test(t) && t.split(" ").length>=4){ clearTimeout(silenceT); silenceT=setTimeout(()=>endPhrase(id),150); }
+    const w=t.split(" ");
+    // Wenn die Erkennung alten Text umschreibt und kürzer wird → Zähler anpassen
+    if(w.length<doneWords) doneWords=0;   // Text wurde neu begonnen
+    curWords=w;
+    const pending=w.slice(doneWords).join(" ");
+    showLive(pending);
+    clearTimeout(silenceT); silenceT=setTimeout(commitNew, S.pauseMs);
+    if(!maxT) maxT=setTimeout(commitNew, S.maxPhraseMs);
   };
   r.onerror=(e)=>{
     if(id!==recId) return;
-    if((e.error==="not-allowed"||e.error==="service-not-allowed") && !everWorked){
-      stop(); setStatus("Mikrofon nicht erlaubt","err");
-      toast("Bitte Mikrofon erlauben. iPhone: Einstellungen → Safari → Mikrofon → Erlauben. Außerdem muss „Diktieren“ eingeschaltet sein (Einstellungen → Allgemein → Tastatur).",9000);
+    log("Fehler: "+e.error);
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      if(!everWorked){
+        stop(); setStatus("Mikrofon nicht erlaubt","err");
+        toast("Bitte Mikrofon erlauben. iPhone: Einstellungen → Safari → Mikrofon → Erlauben. Außerdem muss „Diktieren“ eingeschaltet sein (Einstellungen → Allgemein → Tastatur).",9000);
+      } else { needTap=true; tapHint(true); }
     } else if(e.error==="network"){ setStatus("Kein Internet (Spracherkennung)","err"); }
   };
   r.onend=()=>{
     if(id!==recId) return;
-    if(!phraseDone && phrase) sendPhrase();
-    nextSession();
+    log("Mikro aus (vom Handy beendet)");
+    commitNew();
+    if(needTap) return;
+    failStreak++;
+    if(running && !paused) setTimeout(()=>startSession(), failStreak>4?1500:100);
   };
-  try{ r.start(); }catch(e){ failStreak++; }
-  // Wächter: iPhone-Erkennung hängt manchmal still → nach 7 s ohne Ergebnis neu starten
-  clearTimeout(watchT);
-  watchT=setTimeout(()=>{ if(id===recId && running && !paused && !phrase){ killRec(); nextSession(); } }, 7000);
+  try{ r.start(); log("starte Erkennung"+(fromTap?" (Tippen)":"")); }catch(e){ log("start() Fehler: "+e.message); }
+  lastResultAt=Date.now();
+  clearInterval(watchT);
+  // Wächter: 12 s gar nichts mehr → in der Stille neu starten (iPhone-Hänger)
+  watchT=setInterval(()=>{
+    if(id!==recId || !running || paused) return;
+    if(Date.now()-lastResultAt>12000){ log("hängt? Neustart"); commitNew(); killRec(); startSession(); }
+  },2000);
 }
-function nextSession(){
-  if(!running || paused) return;
-  failStreak++;
-  setTimeout(startSession, failStreak>6 ? 1200 : 60);
+function tapHint(on){
+  const b=$("big");
+  if(on){ b.innerHTML="НАЖМИТЕ<small>Tippen zum Weitermachen</small>"; b.classList.remove("stop"); b.style.background="var(--gold)"; setStatus("Bitte einmal auf den Knopf tippen","err"); }
+  else { b.style.background=""; if(running){ b.classList.add("stop"); b.innerHTML="СТОП<small>Stopp</small>"; } }
 }
 function killRec(){ const r=rec; recId++; rec=null; if(r){ r.onend=r.onresult=r.onerror=r.onstart=null; try{ r.abort(); }catch(e){} } }
-function sendPhrase(){
-  phraseDone=true; clearPhraseTimers();
-  const t=phrase; phrase="";
-  liveWant=""; liveSeq++; live.textContent="";
-  if(t) handleGerman(t);
-}
-function endPhrase(id){
-  if(id!==recId || phraseDone) return;
-  sendPhrase();                    // sofort übersetzen – nicht auf das iPhone warten
-  failStreak=0;
-  killRec(); nextSession();        // und sofort weiter zuhören
-}
+function sendPhrase(){ commitNew(); }
 let liveSeq=0, liveBusy=false, liveWant="";
 function showLive(de){
   liveWant=de;
@@ -410,7 +423,7 @@ function showLive(de){
 }
 function pauseRec(p){
   if(!running) return;
-  if(p && !paused){ paused=true; if(phrase && !phraseDone) sendPhrase(); killRec(); }
+  if(p && !paused){ paused=true; commitNew(); killRec(); }
   else if(!p && paused){ paused=false; startSession(); }
 }
 async function keepAwake(){
@@ -428,15 +441,15 @@ async function start(){
   setStatus("Слушаю… · Hört zu","on");
 }
 function stop(){
-  if(phrase && !phraseDone) sendPhrase();
-  running=false; paused=false; clearPhraseTimers(); clearTimeout(watchT);
+  commitNew();
+  running=false; paused=false; clearPhraseTimers(); clearInterval(watchT); needTap=false; $("big").style.background="";
   killRec();
   if(wakeLock){ try{wakeLock.release()}catch(e){} wakeLock=null; }
   live.textContent="";
   $("big").classList.remove("stop"); $("big").innerHTML="СТАРТ<small>Start</small>";
   setStatus("Пауза · Pausiert","");
 }
-$("big").onclick=()=> running?stop():start();
+$("big").onclick=()=>{ if(running && needTap){ startSession(true); return; } running?stop():start(); };
 
 /* ================= Bedienung ================= */
 function setSize(n){ S.size=Math.max(18,Math.min(56,n)); document.documentElement.style.setProperty("--size",S.size+"px"); save(); }
@@ -459,6 +472,7 @@ $("testTranslate").onclick=()=>{
   const parts=t.match(/[^.!?]+[.!?]*/g)||[t]; parts.forEach(p=>handleGerman(p));
 };
 $("clearFeed").onclick=()=>{ feed.innerHTML='<div class="empty" id="empty"><b>Нажмите «СТАРТ»</b>Перевод появится здесь<br>и будет прочитан вслух.</div>'; $("settings").classList.remove("open"); };
+log("Gerät: "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"").slice(0,90));
 if(!SR) setStatus("Bitte in Safari (iPhone) oder Chrome (Android) öffnen","err");
 </script>
 </body>
