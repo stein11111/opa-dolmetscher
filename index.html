@@ -204,7 +204,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v5.3</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v5.4</span></div>
   </div>
 </section>
 
@@ -344,7 +344,7 @@
       <p class="hint" data-i18n="sDbgHint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v5.3<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v5.4<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -399,6 +399,7 @@ if(S.v<9){ S.liveChunks=true; S.chunkWords=2; S.msSilence=300; S.v=9; }
 if(S.v<10){ if(S.rate<1.15) S.rate=1.15; S.v=10; }
 if(S.v<11){ S.chunkWords=4; S.rate=1.1; S.v=11; }
 if(S.v<12){ S.liveChunks=false; S.msSilence=700; S.rate=1.0; S.maxPhraseMs=14000; S.v=12; }
+if(S.v<13){ S.msSilence=500; S.v=13; }
 try{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get("az")){ S.azKey=h.get("az"); if(h.get("r")) S.azRegion=h.get("r"); localStorage.setItem("opa-settings",JSON.stringify(S)); history.replaceState(null,"",location.pathname); } }catch(e){}
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
@@ -823,14 +824,16 @@ function msStart(){
     if(r!==msRec) return;
     const ru=e.result.translations && e.result.translations.get(T());
     live.textContent = ru ? "🇷🇺 "+ru : (e.result.text ? "🎤 "+e.result.text : "");
-    if(e.result.text) streamPartial(e.result.text);
+    if(e.result.text){ if(S.liveChunks) streamPartial(e.result.text); else longSentencePartial(e.result.text); }
   };
   r.recognized=(x,e)=>{
     if(r!==msRec) return;
     if(e.result.reason===sdk.ResultReason.TranslatedSpeech){
       const de=(e.result.text||"").trim(), ru=(e.result.translations.get(T())||"").trim();
       live.textContent=""; msRestarts=0; msEverOk=true;
-      if(de && ru){ log("MS: "+de); if(S.liveChunks){ streamFinal(de); msHandle(de,ru,true); } else sentenceCollect(de,ru); }
+      if(de && ru){ log("MS: "+de);
+        if(S.liveChunks || STR.spoken>0){ streamFinal(de); msHandle(de,ru,true); }   // Teil schon gesagt → nur Rest sagen, ganzer Satz als Text
+        else sentenceCollect(de,ru); }
     }
   };
   r.canceled=(x,e)=>{
@@ -919,12 +922,25 @@ function streamFinal(deText){
    Solche Teile werden gesammelt, bis der Satz mit . ! ? endet (oder 2,5 s Ruhe ist),
    und dann als EIN Satz vorgelesen. Die Erkennung hört dabei die ganze Zeit weiter. */
 const SENT={de:"",ru:"",t:null};
+// Nur bei langen Sätzen (über ~14 Wörter): ersten vollständigen Satzteil schon vorlesen,
+// damit Opa nicht ewig warten muss. Kurze Sätze bleiben ganz.
+function longSentencePartial(deText){
+  const w=deText.trim().split(/\s+/).filter(Boolean);
+  if(w.length<STR.spoken) STR.spoken=w.length;
+  const stable=Math.max(0,w.length-2), pend=stable-STR.spoken;
+  if(pend>=14){
+    if(SENT.de) sentenceFlush();
+    let cut=stable;
+    for(let k=stable;k>=STR.spoken+6;k--){ if(/[,;:]$/.test(w[k-1]) || CONJ.test(w[k]||"")){ cut=k; break; } }
+    emitChunk(w.slice(STR.spoken,cut).join(" "), false); STR.spoken=cut;
+  }
+}
 function sentenceCollect(de,ru){
   SENT.de=(SENT.de+" "+de).trim();
   SENT.ru = SENT.ru ? SENT.ru.replace(/[.!?…]$/,"")+(/[,;:]$/.test(SENT.ru)?" ":", ")+ru.charAt(0).toLocaleLowerCase()+ru.slice(1) : ru;
   clearTimeout(SENT.t);
   if(/[.!?…]["»“]?$/.test(de) || SENT.de.split(/\s+/).length>45) sentenceFlush();
-  else SENT.t=setTimeout(sentenceFlush,2500);
+  else SENT.t=setTimeout(sentenceFlush,1100);
 }
 function sentenceFlush(){
   clearTimeout(SENT.t); const de=SENT.de, ru=SENT.ru; SENT.de=""; SENT.ru="";
