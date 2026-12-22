@@ -204,7 +204,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v5.1</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v5.2</span></div>
   </div>
 </section>
 
@@ -344,7 +344,7 @@
       <p class="hint" data-i18n="sDbgHint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v5.1<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v5.2<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -397,6 +397,7 @@ if(S.v<7){ S.msSilence=300; S.v=7; }
 if(S.v<8){ S.liveChunks=true; S.chunkWords=4; S.msSilence=500; S.v=8; }
 if(S.v<9){ S.liveChunks=true; S.chunkWords=2; S.msSilence=300; S.v=9; }
 if(S.v<10){ if(S.rate<1.15) S.rate=1.15; S.v=10; }
+if(S.v<11){ S.chunkWords=4; S.rate=1.1; S.v=11; }
 try{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get("az")){ S.azKey=h.get("az"); if(h.get("r")) S.azRegion=h.get("r"); localStorage.setItem("opa-settings",JSON.stringify(S)); history.replaceState(null,"",location.pathname); } }catch(e){}
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
@@ -527,14 +528,14 @@ function speak(text,force){
   if((S.speakOn||force) && text.trim() && S.msVoiceOn && msReady()){ msSpeak(text); return; }
   if(IS_APP){ if((!S.speakOn && !force) || !text.trim()) return;
     if(pending>=4){ AndroidBridge.stopSpeak(); pending=0; log("Stimme hinkt hinterher → aufgeholt"); }   // Stau auflösen
-    const boost = pending>=3?0.45 : pending>=2?0.3 : pending>=1?0.15 : 0;                              // bei Rückstand schneller sprechen
+    const boost = pending>=3?0.2 : pending>=2?0.1 : 0;                              // bei Rückstand etwas schneller, aber gleichmäßig
     pending++; if(S.noHeadphones) pauseRec(true); AndroidBridge.speak(text, L().bcp, Math.min(2,S.rate+boost)); return; }
   if(!synth || (!S.speakOn && !force) || !text.trim()) return;
   if(pending>4){ synth.cancel(); pending=0; }   // zu weit hinterher → aufholen
   for(const part of splitForSpeech(text)){
     const u=new SpeechSynthesisUtterance(part);
     const v=currentVoice(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang=L().bcp;
-    const boost = pending>=3?0.45 : pending>=2?0.3 : pending>=1?0.15 : 0;   // wenn Rückstand: schneller
+    const boost = pending>=3?0.2 : pending>=2?0.1 : 0;   // wenn Rückstand: etwas schneller
     u.rate=Math.min(2,S.rate+boost); u.pitch=1;
     pending++;
     u.onstart=()=>{ if(S.noHeadphones) pauseRec(true); };
@@ -672,7 +673,10 @@ function commitNew(){
   const fresh=curWords.slice(doneWords).join(" ").trim();
   doneWords=curWords.length;
   liveWant=""; liveSeq++; live.textContent="";
-  if(fresh){ log("übersetze: "+fresh); handleGerman(fresh); }
+  if(fresh){ log("übersetze: "+fresh);
+    if(S.liveChunks && (simpleBuf || STR.mid)){ emitChunk(fresh,true); const all=(simpleBuf+" "+fresh).trim(); simpleBuf="";
+      translate(all).then(ru=>{ addLine(fixRussian(ru),all); }).catch(()=>{}); }
+    else handleGerman(fresh); }
 }
 function startSession(fromTap){
   if(!running || paused) return;
@@ -688,7 +692,9 @@ function startSession(fromTap){
     // Wenn die Erkennung alten Text umschreibt und kürzer wird → Zähler anpassen
     if(w.length<doneWords) doneWords=0;   // Text wurde neu begonnen
     curWords=w;
-    if(S.liveChunks){ const stable=w.length-(S.chunkWords<=2?1:2); if(stable-doneWords>=S.chunkWords){ const fresh=w.slice(doneWords,stable).join(" "); doneWords=stable; handleGerman(fresh); } }
+    if(S.liveChunks){ const stable=w.length-(S.chunkWords<=2?1:2), pend=stable-doneWords;
+      const commaReady = pend>=3 && /[,;:]$/.test(w[stable-1]||"");
+      if(pend>=S.chunkWords+2 || commaReady){ const cut=commaReady?stable:bestCut(w,doneWords,stable); const fresh=w.slice(doneWords,cut).join(" "); doneWords=cut; simpleChunk(fresh); } }
     const pending=w.slice(doneWords).join(" ");
     showLive(pending);
     clearTimeout(silenceT); silenceT=setTimeout(commitNew, S.pauseMs);
@@ -861,33 +867,51 @@ function msStop(){
    Die Erkennung hört durchgehend weiter. Sobald ein paar Wörter sicher erkannt sind
    (die letzten 2 Wörter ändern sich oft noch), wird dieses Stück sofort übersetzt
    und vorgelesen – ohne auf das Satzende zu warten. */
-const STR={spoken:0,lastEmit:0};
+const STR={spoken:0,lastEmit:0,mid:false};
 let strChain=Promise.resolve();
-function emitChunk(de){
+const CONJ=/^(und|aber|denn|dass|weil|wenn|damit|sondern|oder|doch|ob|als|bis|während|obwohl)$/i;
+// Stück übersetzen; mitten im Satz ohne Schluss-Punkt und kleingeschrieben,
+// damit die Stimme weiterfließt statt nach jedem Stück wie am Satzende abzusetzen.
+function emitChunk(de, last){
   de=de.replace(/\s+/g," ").trim(); if(!de) return;
-  log("Häppchen: "+de);
-  const job=translate(de).catch(()=>null);   // sofort parallel übersetzen
-  strChain=strChain.then(async()=>{ const ru=await job; if(ru) speak(fixRussian(ru)); });
+  const cont=STR.mid; STR.mid=!last;
+  log("Stück: "+de);
+  const job=translate(de).catch(()=>null);
+  strChain=strChain.then(async()=>{
+    let ru=await job; if(!ru) return;
+    ru=fixRussian(ru).trim();
+    if(!last) ru=ru.replace(/[.!?…]+$/,"").replace(/[,;:]$/,"")+",";
+    if(cont && T()!=="de") ru=ru.charAt(0).toLocaleLowerCase()+ru.slice(1);
+    speak(ru);
+  });
+}
+function bestCut(w,from,to){
+  // bevorzugt nach einem Komma, sonst vor einem Bindewort – so entstehen Sinnabschnitte
+  for(let k=to;k>=from+2;k--){ if(/[,;:]$/.test(w[k-1])) return k; }
+  for(let k=to;k>=from+2;k--){ if(CONJ.test(w[k]||"")) return k; }
+  return to;
 }
 function streamPartial(deText){
   if(!S.liveChunks) return;
   const w=deText.trim().split(/\s+/).filter(Boolean);
   if(w.length<STR.spoken) STR.spoken=w.length;
-  const hold = S.chunkWords<=2 ? 1 : 2;           // im Sofort-Modus nur das letzte Wort abwarten
+  const hold = S.chunkWords<=2 ? 1 : 2;
   const stable=Math.max(0,w.length-hold), pend=stable-STR.spoken, now=Date.now();
   if(!STR.lastEmit) STR.lastEmit=now;
-  const waitMs = S.chunkWords<=2 ? 600 : 1300;
-  if(pend>=S.chunkWords || (pend>=1 && now-STR.lastEmit>waitMs)){
-    let cut=stable;
-    for(let k=stable;k>STR.spoken+1;k--){ if(/[,;:]$/.test(w[k-1])){ cut=k; break; } }
-    emitChunk(w.slice(STR.spoken,cut).join(" ")); STR.spoken=cut; STR.lastEmit=now;
+  const commaReady = pend>=3 && /[,;:]$/.test(w[stable-1]||"");
+  if(pend>=S.chunkWords+2 || commaReady || (pend>=S.chunkWords && now-STR.lastEmit>900) || (pend>=2 && now-STR.lastEmit>1800)){
+    const cut = commaReady ? stable : bestCut(w,STR.spoken,stable);
+    emitChunk(w.slice(STR.spoken,cut).join(" "), false); STR.spoken=cut; STR.lastEmit=now;
   }
 }
-function streamFinal(deText){   // Satz zu Ende: nur noch den Rest vorlesen
+// einfacher Modus: Stück vorlesen ohne Satzende-Betonung, Karte erst am Satzende
+function simpleChunk(de){ emitChunk(de,false); simpleBuf=(simpleBuf+" "+de).trim(); }
+let simpleBuf="";
+function streamFinal(deText){
   const w=deText.trim().split(/\s+/).filter(Boolean);
   const rest=w.slice(Math.min(STR.spoken,w.length)).join(" ");
   STR.spoken=0; STR.lastEmit=0;
-  if(rest) emitChunk(rest);
+  if(rest) emitChunk(rest, true); else STR.mid=false;
 }
 
 function msHandle(de,ru,silent){
@@ -907,7 +931,7 @@ function msSpeak(text){
   }
   if(!msAudio) msAudio=new Audio();
   if(msPending>=4){ playChain=Promise.resolve(); msPending=0; try{msAudio.pause()}catch(e){} log("Stimme hinkt hinterher → aufgeholt"); }   // Stau auflösen
-  const boost = msPending>=3?45 : msPending>=2?30 : msPending>=1?15 : 0;
+  const boost = msPending>=3?20 : msPending>=2?10 : 0;
   const pct = Math.round((S.rate-1)*100)+boost;
   const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+L().bcp+'"><voice name="'+msVoiceName()+'"><prosody rate="'+(pct>=0?"+":"")+pct+'%">'+escXml(text)+'</prosody></voice></speak>';
   msPending++;
