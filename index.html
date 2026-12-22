@@ -201,7 +201,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.7</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.8</span></div>
   </div>
 </section>
 
@@ -291,7 +291,7 @@
       <input type="range" id="msSilence" min="100" max="1500" step="50">
       <div class="row"><span data-i18n="sLive">Live-Modus: schon während des Satzes übersetzen</span><label class="switch"><input type="checkbox" id="liveChunks"><i></i></label></div>
       <label><span data-i18n="sChunk">Vorlesen alle</span> <b id="chunkWVal"></b></label>
-      <input type="range" id="chunkWords" min="2" max="8" step="1">
+      <input type="range" id="chunkWords" min="1" max="8" step="1">
       <button class="btn gold" id="azTest" data-i18n="sTestKey">Schlüssel testen</button>
       <button class="btn" id="azLink" data-i18n="sLink">Link für ein zweites Handy kopieren</button>
       <p class="hint" id="azState"></p>
@@ -341,7 +341,7 @@
       <p class="hint" data-i18n="sDbgHint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.7<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.8<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -370,6 +370,7 @@ if(!S.v || S.v<5){ S.pauseMs=1000; S.maxPhraseMs=8000; S.v=5; }
 if(S.v<6){ S.msSilence=800; S.v=6; }
 if(S.v<7){ S.msSilence=300; S.v=7; }
 if(S.v<8){ S.liveChunks=true; S.chunkWords=4; S.msSilence=500; S.v=8; }
+if(S.v<9){ S.liveChunks=true; S.chunkWords=2; S.msSilence=300; S.v=9; }
 try{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get("az")){ S.azKey=h.get("az"); if(h.get("r")) S.azRegion=h.get("r"); localStorage.setItem("opa-settings",JSON.stringify(S)); history.replaceState(null,"",location.pathname); } }catch(e){}
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
@@ -656,7 +657,7 @@ function startSession(fromTap){
     // Wenn die Erkennung alten Text umschreibt und kürzer wird → Zähler anpassen
     if(w.length<doneWords) doneWords=0;   // Text wurde neu begonnen
     curWords=w;
-    if(S.liveChunks){ const stable=w.length-2; if(stable-doneWords>=S.chunkWords){ const fresh=w.slice(doneWords,stable).join(" "); doneWords=stable; handleGerman(fresh); } }
+    if(S.liveChunks){ const stable=w.length-(S.chunkWords<=2?1:2); if(stable-doneWords>=S.chunkWords){ const fresh=w.slice(doneWords,stable).join(" "); doneWords=stable; handleGerman(fresh); } }
     const pending=w.slice(doneWords).join(" ");
     showLive(pending);
     clearTimeout(silenceT); silenceT=setTimeout(commitNew, S.pauseMs);
@@ -841,9 +842,11 @@ function streamPartial(deText){
   if(!S.liveChunks) return;
   const w=deText.trim().split(/\s+/).filter(Boolean);
   if(w.length<STR.spoken) STR.spoken=w.length;
-  const stable=Math.max(0,w.length-2), pend=stable-STR.spoken, now=Date.now();
+  const hold = S.chunkWords<=2 ? 1 : 2;           // im Sofort-Modus nur das letzte Wort abwarten
+  const stable=Math.max(0,w.length-hold), pend=stable-STR.spoken, now=Date.now();
   if(!STR.lastEmit) STR.lastEmit=now;
-  if(pend>=S.chunkWords || (pend>=2 && now-STR.lastEmit>1300)){
+  const waitMs = S.chunkWords<=2 ? 600 : 1300;
+  if(pend>=S.chunkWords || (pend>=1 && now-STR.lastEmit>waitMs)){
     let cut=stable;
     for(let k=stable;k>STR.spoken+1;k--){ if(/[,;:]$/.test(w[k-1])){ cut=k; break; } }
     emitChunk(w.slice(STR.spoken,cut).join(" ")); STR.spoken=cut; STR.lastEmit=now;
