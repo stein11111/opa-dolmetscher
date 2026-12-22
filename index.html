@@ -204,7 +204,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.9</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v5.0</span></div>
   </div>
 </section>
 
@@ -344,7 +344,7 @@
       <p class="hint" data-i18n="sDbgHint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.9<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v5.0<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -364,6 +364,28 @@
 <script src="speech-sdk.js"></script>
 <script>
 "use strict";
+/* ================= Android-App: Spracherkennung & Stimme vom Handy =================
+   In der APK gibt es window.AndroidBridge. Dann hört Androids eigene Erkennung zu
+   (Google), und Androids Sprachausgabe liest vor. */
+const IS_APP = !!window.AndroidBridge;
+if(IS_APP){
+  window.__andSR={cur:null,
+    start(){ const c=this.cur; c&&c.onstart&&c.onstart(); },
+    part(t){ const c=this.cur; if(c&&c.onresult&&t) c.onresult({resultIndex:0,results:[Object.assign([{transcript:t}],{isFinal:false})]}); },
+    fin(t){ const c=this.cur; this.cur=null; if(c){ if(c.onresult&&t) c.onresult({resultIndex:0,results:[Object.assign([{transcript:t}],{isFinal:true})]}); c.onend&&c.onend(); } },
+    error(code){ const c=this.cur; this.cur=null; if(!c) return;
+      const map={9:"not-allowed",2:"network",1:"network",4:"network",5:"service-not-allowed"};
+      if(map[code] && c.onerror) c.onerror({error:map[code]});
+      c.onend&&c.onend(); }
+  };
+  class AndroidSR{ constructor(){ this.lang="de-DE"; }
+    start(){ window.__andSR.cur=this; AndroidBridge.srStart(this.lang); }
+    stop(){ AndroidBridge.srStop(); }
+    abort(){ if(window.__andSR.cur===this) window.__andSR.cur=null; AndroidBridge.srAbort(); } }
+  window.SpeechRecognition=AndroidSR; window.webkitSpeechRecognition=AndroidSR;
+  window.__andTtsDone=()=>{ try{ pending=Math.max(0,pending-1); if(S.noHeadphones && pending===0) pauseRec(false); }catch(e){} };
+}
+
 /* ================= Einstellungen ================= */
 const S = Object.assign({
   voice:"", rate:1.0, speakOn:true, noHeadphones:false, liturgyOn:true, bibleOn:true, showDe:true, size:30, pauseMs:1000, maxPhraseMs:8000, v:5,
@@ -478,6 +500,7 @@ function voiceScore(v){
   return s;
 }
 function loadVoices(){
+  if(IS_APP){ $("voice").innerHTML='<option>Android</option>'; $("voiceHint").textContent=""; return; }
   if(!synth) return;
   voices = synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(T())).sort((a,b)=>voiceScore(b)-voiceScore(a));
   const sel=$("voice"); sel.innerHTML="";
@@ -501,6 +524,7 @@ function splitForSpeech(t){
 }
 function speak(text,force){
   if((S.speakOn||force) && text.trim() && S.msVoiceOn && msReady()){ msSpeak(text); return; }
+  if(IS_APP){ if((!S.speakOn && !force) || !text.trim()) return; pending++; if(S.noHeadphones) pauseRec(true); AndroidBridge.speak(text, L().bcp, S.rate); return; }
   if(!synth || (!S.speakOn && !force) || !text.trim()) return;
   if(pending>7){ synth.cancel(); pending=0; }   // zu weit hinterher → aufholen
   for(const part of splitForSpeech(text)){
@@ -903,6 +927,7 @@ function playBuf(buf){
   });
 }
 function fallbackSpeak(text){
+  if(IS_APP){ AndroidBridge.speak(text, L().bcp, S.rate); return Promise.resolve(); }
   return new Promise(res=>{
     if(!synth) return res();
     const u=new SpeechSynthesisUtterance(text); const v=currentVoice(); if(v){u.voice=v;u.lang=v.lang;} else u.lang=L().bcp;
@@ -924,7 +949,7 @@ $("pauseMs").value=S.pauseMs; $("chunk").value=S.maxPhraseMs; showSpeed();
 $("pauseMs").oninput=e=>{ S.pauseMs=+e.target.value; showSpeed(); save(); };
 $("chunk").oninput=e=>{ S.maxPhraseMs=+e.target.value; showSpeed(); save(); };
 for(const k of ["speakOn","noHeadphones","liturgyOn","bibleOn","showDe"]){ $(k).checked=S[k]; $(k).onchange=e=>{ S[k]=e.target.checked; save(); }; }
-$("testVoice").onclick=()=>{ if(synth) synth.cancel(); pending=0; speak(L().test,true); };
+$("testVoice").onclick=()=>{ if(IS_APP){ AndroidBridge.stopSpeak(); } else if(synth) synth.cancel(); pending=0; speak(L().test,true); };
 $("testTranslate").onclick=()=>{
   const t=$("testText").value.trim(); if(!t) return;
   $("settings").classList.remove("open");
