@@ -201,7 +201,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.5</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.6</span></div>
   </div>
 </section>
 
@@ -288,7 +288,7 @@
         <option value="ru-RU-DariyaNeural" data-i18n="vDari">Dariya (Frau)</option>
       </select>
       <label><span data-i18n="sPause">Übersetzen nach Sprechpause von:</span> <b id="msSilVal"></b></label>
-      <input type="range" id="msSilence" min="300" max="1500" step="50">
+      <input type="range" id="msSilence" min="100" max="1500" step="50">
       <button class="btn gold" id="azTest" data-i18n="sTestKey">Schlüssel testen</button>
       <button class="btn" id="azLink" data-i18n="sLink">Link für ein zweites Handy kopieren</button>
       <p class="hint" id="azState"></p>
@@ -338,7 +338,7 @@
       <p class="hint" data-i18n="sDbgHint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.5<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.6<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -365,6 +365,7 @@ const S = Object.assign({
 }, (()=>{ try{return JSON.parse(localStorage.getItem("opa-settings")||"{}")}catch(e){return {}} })());
 if(!S.v || S.v<5){ S.pauseMs=1000; S.maxPhraseMs=8000; S.v=5; }
 if(S.v<6){ S.msSilence=800; S.v=6; }
+if(S.v<7){ S.msSilence=300; S.v=7; }
 try{ const h=new URLSearchParams(location.hash.slice(1)); if(h.get("az")){ S.azKey=h.get("az"); if(h.get("r")) S.azRegion=h.get("r"); localStorage.setItem("opa-settings",JSON.stringify(S)); history.replaceState(null,"",location.pathname); } }catch(e){}
 function save(){ try{localStorage.setItem("opa-settings",JSON.stringify(S))}catch(e){} }
 const $ = id => document.getElementById(id);
