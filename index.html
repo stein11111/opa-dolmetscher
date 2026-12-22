@@ -6,6 +6,9 @@
 <title>Kirchen Übersetzer</title>
 <meta name="theme-color" content="#0e2148">
 <link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Übersetzer">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -201,7 +204,7 @@
         <b data-i18n="tSet">Einstellungen</b><span data-i18n="tSetS">Stimme &amp; Microsoft</span>
       </button>
     </div>
-    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.8</span></div>
+    <div class="homefoot"><span class="chip" id="engineChip">Einfacher Modus</span><span class="ver">v4.9</span></div>
   </div>
 </section>
 
@@ -341,7 +344,7 @@
       <p class="hint" data-i18n="sDbgHint">Wenn etwas nicht klappt: Screenshot von diesem Kasten machen und schicken.</p>
       <pre id="dbg" style="white-space:pre-wrap;font-size:12px;color:var(--dim);max-height:220px;overflow:auto;margin:0">–</pre>
     </div>
-    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.8<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
+    <p class="hint" style="text-align:center"><span data-i18n="appName">Kirchen Übersetzer</span> · v4.9<br><span data-i18n="sPhotos">Fotos</span>: Cdoncel, Mitchell Leach (Unsplash)</p>
   </div>
 </div>
 
@@ -1065,6 +1068,7 @@ setInterval(()=>{ const act=running && Date.now()-lastHeard<700;
   bars.forEach(b=>b.style.height=(act? 6+Math.random()*20 : 5)+"px"); },120);
 new MutationObserver(()=>{ if(live.textContent) lastHeard=Date.now(); }).observe(live,{childList:true,characterData:true,subtree:true});
 updateAudioBtn(); updateLangUI(); setPlay(); show("home");
+if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){} }
 $("welcome").classList.add("open"); markWelcome(); applyUI(); setStatus("Bereit","");
 
 log("Gerät: "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"").slice(0,90));
